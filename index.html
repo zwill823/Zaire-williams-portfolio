@@ -564,6 +564,69 @@ svg text{font-variant-numeric:slashed-zero}
 .dn-branch-in svg{width:20px;height:10px;flex:none;display:block}
 
 .masonry figure{break-inside:avoid;margin:0 0 16px}
+/* ============================================================
+   PROJECT PAGES — LUNAR HOPPER (#hopper) + MULTI-ROBOT SUPERVISION (#supervision)
+   Small additions only; everything else reuses the classes above.
+   ============================================================ */
+.hx-hero{height:480px;object-fit:cover;object-position:center 45%}
+@media(max-width:860px){.hx-hero{height:420px}}
+/* headline numbers strip */
+.hx-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:44px;border-top:1px solid var(--line-dark);border-bottom:1px solid var(--line-dark)}
+.hx-stat{padding:20px 20px 20px 0;display:flex;flex-direction:column;gap:6px}
+.hx-stat+.hx-stat{padding-left:20px;border-left:1px solid var(--line-dark)}
+.hx-stat b{font-family:var(--serif);font-weight:300;font-size:clamp(24px,2.6vw,32px);color:var(--on-dark);line-height:1.1}
+.hx-stat b span{font-size:.6em;color:var(--on-dark-dim)}
+.hx-stat > span{font-size:13.5px;color:var(--on-dark-soft);line-height:1.5}
+@media(max-width:860px){.hx-stats{grid-template-columns:1fr 1fr}.hx-stat:nth-child(3){padding-left:0;border-left:none}.hx-stat:nth-child(n+3){border-top:1px solid var(--line-dark)}}
+@media(max-width:480px){.hx-stats{grid-template-columns:1fr}.hx-stat+.hx-stat{padding-left:0;border-left:none;border-top:1px solid var(--line-dark)}}
+/* architecture figures: narrower link column, a 3-up row, a plain list inside a panel */
+.hx-cols{grid-template-columns:1fr 104px .62fr}
+@media(max-width:1000px){.hx-cols{grid-template-columns:1fr}}
+.hx-row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:480px){.hx-row3{grid-template-columns:1fr}}
+.hx-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.hx-list li{font-family:var(--mono);font-size:11.5px;color:var(--on-light-soft);border-left:2px solid var(--lichen);padding:2px 0 2px 9px}
+.hx-tl .tl h4{color:var(--on-light)}
+/* embedded interactive pages */
+.hx-embed{background:var(--bark)}
+.hx-embed iframe{display:block;width:100%;border:0;background:var(--bark)}
+.hx-embed-alt{font-size:13.5px;color:var(--on-dark-dim);margin-top:12px}
+.hx-embed-alt a{color:var(--ochre-soft);border-bottom:1px solid rgba(191,169,122,.35)}
+.hx-embed-alt a:hover{border-color:var(--ochre-soft)}
+.hx-try{margin-top:48px;border:1px solid var(--line-dark);border-radius:14px;overflow:hidden;background:var(--bark-deep)}
+.hx-try-cover{position:relative}
+.hx-try-cover img{width:100%;height:440px;object-fit:cover;object-position:top right;opacity:.55;display:block}
+.hx-try-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(28,34,30,.97) 0%,rgba(28,34,30,.9) 42%,rgba(28,34,30,.35) 100%)}
+.hx-try-msg{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;padding:32px clamp(22px,5vw,56px);max-width:620px}
+.hx-try-msg h3{font-size:clamp(26px,3.4vw,34px);font-weight:300}
+.hx-try-msg p{color:var(--on-dark-soft);font-size:15.5px;line-height:1.6}
+.hx-try iframe{display:block;width:100%;height:860px;border:0;background:#0b0f14}
+/* cards, callouts, tables, downloads */
+.hx-fig{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line-dark);font-family:var(--mono);font-size:12.5px!important;line-height:1.75!important}
+.hx-fig b{color:var(--ochre-soft);font-weight:500}
+.hx-callout{margin-top:26px;background:var(--bark);border:1px solid var(--lichen);border-radius:12px;padding:22px 24px;color:var(--on-dark-soft);font-size:16px;line-height:1.65}
+.hx-callout .label{color:var(--lichen)}
+.hx-callout strong{color:var(--on-dark);font-weight:600}
+.hx-tablewrap{overflow-x:auto;margin-top:10px}
+.hx-table td:first-child{white-space:nowrap;color:var(--on-light);font-weight:500;padding-right:22px}
+.hx-table td:nth-child(2){font-family:var(--sans);font-size:14px}
+.hx-table td:last-child{font-size:12px}
+@media(max-width:600px){.hx-table td:first-child{white-space:normal}}
+.hx-tnote{font-size:12.5px;color:var(--on-light-soft);margin-top:12px;line-height:1.55}
+.hx-dl{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.hx-design .facts li{font-size:14.5px}
+.hx-diagram{margin:0}
+.hx-diagram img{width:100%;height:auto;display:block;background:#fff;border-radius:10px;padding:10px}
+.hx-demo{align-items:center}
+.hx-video{margin:0 auto;max-width:380px;width:100%}
+.hx-video video{display:block;width:100%;height:auto;aspect-ratio:9/16;background:#000;object-fit:cover}
+.hx-numbers{margin-top:52px}
+.hx-meta{padding-top:34px}
+.hx-meta p:first-child{margin-top:0!important}
+@media(max-width:860px){.hx-meta,.prose[style*="padding-top:34px"]{padding-top:0!important}}
+.hx-chart{max-width:860px;margin-left:auto!important;margin-right:auto!important}
+#view-hopper figure,#view-supervision figure{margin-left:0;margin-right:0}
+
 </style>
 </head>
 <body>
@@ -580,6 +643,8 @@ svg text{font-variant-numeric:slashed-zero}
           <a href="#furnace"><strong>Annealing Furnace</strong><em>MIT AMLS · Autonomous Solar-Materials Lab</em></a>
           <a href="#cubesat"><strong>ASTEROIDS CubeSat</strong><em>Electronics &amp; Integration Lead</em></a>
           <a href="#ge"><strong>GE Vernova — Turbine Repair</strong><em>Repair &amp; Industrialization Intern</em></a>
+          <a href="#hopper"><strong>Lunar Hopper Avionics</strong><em>Avionics Lead · Custom flight PCB</em></a>
+          <a href="#supervision"><strong>Multi-Robot Supervision</strong><em>Human-robot study · 3 s delay</em></a>
           <a href="#drone"><strong>SPARKLab Soft Drone</strong><em>ROS 2 · Jetson · Pixhawk</em></a>
           <a href="#sissa"><strong>Aerodynamic Shape Optimization</strong><em>Neural networks · SISSA, Trieste</em></a>
         </div>
@@ -636,6 +701,24 @@ svg text{font-variant-numeric:slashed-zero}
             <span class="yr">Summer 2026 · Greenville, SC</span>
             <h3>GE Vernova — Turbine Repair</h3>
             <p>Five workstreams across reverse engineering, fretting wear, metallography and industrialization on aeroderivative gas turbines.</p>
+            <span class="go">Learn about the work</span>
+          </div>
+        </a>
+        <a class="pcard big" href="#hopper">
+          <img class="shot tall" src="images/Hopper_avionics_on_vehicle_image.jpg" style="object-position:center 42%" alt="The lunar hopper's hex body with the TG-AV-004 flight board mounted on one face">
+          <div class="body">
+            <span class="yr">Fall 2026 · MIT 16.83</span>
+            <h3>Lunar Hopper Avionics</h3>
+            <p>Led a four-person avionics team on a cold-gas lunar hopper, from a wired valve driver to a custom flight board running the team's flight code.</p>
+            <span class="go">Learn about the work</span>
+          </div>
+        </a>
+        <a class="pcard big" href="#supervision">
+          <img class="shot tall" src="images/Supervision_console_level2_image.jpg" style="object-position:left top" alt="The multi-robot operator console with a fleet map, delayed camera view and flag queue">
+          <div class="body">
+            <span class="yr">Fall 2026 · MIT 16.400</span>
+            <h3>Multi-Robot Supervision</h3>
+            <p>Built the testbed, ran the analysis and wrote the paper for a study of how much decision authority to give inspection robots supervised through a 3 s delay.</p>
             <span class="go">Learn about the work</span>
           </div>
         </a>
@@ -1624,6 +1707,541 @@ svg text{font-variant-numeric:slashed-zero}
 
       <div class="pn">
         <a href="#cubesat"><small>Previous</small><b>ASTEROIDS CubeSat</b></a>
+        <a class="next" href="#hopper"><small>Next</small><b>Lunar Hopper Avionics</b></a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ======================= PAGE: LUNAR HOPPER AVIONICS =======================
+     MIT 16.83, Fall 2026. Numbers are copied exactly from the project brief.
+     Public-safe: no Istari links, no private chat or artifact links. -->
+<div class="view" id="view-hopper">
+  <section class="band-dark case-head" style="padding-bottom:60px">
+    <div class="wrap">
+      <div class="two" style="align-items:center">
+        <div>
+          <p class="kicker">MIT 16.83 Space Systems Engineering · Fall 2026</p>
+          <h1><strong>Lunar Hopper Avionics</strong></h1>
+          <p class="sum">Led a four-person avionics team on a cold-gas lunar hopper, from a wired valve driver to a custom flight board running the team's flight code.</p>
+          <div class="chips">
+            <span class="chip">Avionics lead</span><span class="chip">KiCad PCB design</span><span class="chip">Nano ESP32 + ESP-NOW</span><span class="chip">LIDAR + IMU</span><span class="chip">Power integrity</span><span class="chip">Bench self-test firmware</span>
+          </div>
+        </div>
+        <figure>
+          <img class="shot hx-hero" src="images/Hopper_avionics_on_vehicle_image.jpg" width="1050" height="1400" alt="The hopper's hex body on its test rig, with the green TG-AV-004 flight board mounted on one face, wiring to the regulators behind it, and the battery on the next face">
+          <figcaption>The avionics on the vehicle (December 7): flight board on one face of the hex body, both regulators behind it, battery on the next face.</figcaption>
+        </figure>
+      </div>
+
+      <div class="hx-stats" aria-label="Headline numbers">
+        <div class="hx-stat"><b>~160 g <span>vs</span> ~700 g</b><span>Sprint 2 lifted avionics, against moving the Sprint 1 stand electronics on board (estimate)</span></div>
+        <div class="hx-stat"><b>0 and 0</b><span>KiCad rule errors and unconnected pins on the 60 x 80 mm, two-layer flight board</span></div>
+        <div class="hx-stat"><b>Within 1 cm</b><span>LIDAR height against a tape at 150, 300 and 500 mm; tracked to 1 m</span></div>
+        <div class="hx-stat"><b>0 faults</b><span>60-second wiggle test with the board on the vehicle</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- The project and the three sprints -->
+  <section class="band-light pad">
+    <div class="wrap">
+      <div class="two">
+        <div class="prose">
+          <p class="kicker">The project</p>
+          <h2 style="font-size:clamp(26px,3.6vw,36px);font-weight:300;margin:10px 0 18px;color:var(--on-light)">Three sprints, each one answering the failure of the last.</h2>
+          <p>16.83 is a 13-week, three-sprint class project run with Draper and Istari Digital around a notional lunar mission brief. My team, Team Gray, built a cold-gas hopper prototype: a thruster on a stand first, then a vehicle that hops on vertical rails.</p>
+          <p>I was <strong>avionics lead for Sprints 2 and 3</strong>, leading a four-person team. Avionics owned everything electrical on the vehicle: the flight computer and its board, the height and attitude sensors, the power system for the electronics and the valve servo, and the radio hardware. GNC owned the flight code and dashboard, Propulsion the valve and plumbing, and Structures the vehicle body and mounts.</p>
+
+        </div>
+        <div>
+          <ul class="timeline hx-tl" style="margin-top:6px">
+            <li class="tl">
+              <time>Sprint 1 · to Oct 15 · thruster on a thrust stand · subteam member</time>
+              <h4>Valve driver and thrust measurement</h4>
+              <p>An Arduino Mega switched a 24 V MAC solenoid valve through a logic-level MOSFET low-side driver, with a gate pull-down, flyback diode, fuse and E-stop. Four 50 kg load cells into an HX711 amplifier measured thrust, streamed to a laptop as CSV.</p>
+            </li>
+            <li class="tl">
+              <time>Sprint 2 · to Nov 12 · 1-DOF hop on vertical rails · avionics lead</time>
+              <h4>Everything on the carriage</h4>
+              <p>Every electrical part had to ride on the vehicle, so mass drove the design. I replaced the tethered Mega with a radio-linked Arduino Nano ESP32 (ESP-NOW) on one 3S 450 mAh LiPo, with a second Nano as the ground station carrying the radio E-stop. A VL53L0X laser measured height, an LSM6DS3 IMU attitude, and a DS18B20 probe the valve-inlet temperature; a 6 V UBEC powered the servo that turns Propulsion's ball valve. After servo brown-outs I added firmware power protection (v1.3a). I checked the circuit and mass first in Circuit Bench, a circuit-simulation tool I built.</p>
+            </li>
+            <li class="tl">
+              <time>Sprint 3 · to Dec 10 · two hops on the same rig · avionics lead</time>
+              <h4>A custom flight board built for reliability</h4>
+              <p>The Sprint 2 demo failed on hand-wired perfboard connections, so I learned KiCad and designed TG-AV-004 rev K: every connection in copper, every module in a socket, and power that a servo spike can't take down. I brought the board up, integrated it with GNC's flight code, and supported Structures' mounting on the hex body.</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Hand-built architecture figure (same component family as the CubeSat page) -->
+      <figure class="csfig" style="margin-top:56px">
+            <h4>TG-AV-004 rev K, battery to ground station</h4>
+            <p class="sub">Two regulators keep servo current off the sensor rail, and a diode with a 1000&nbsp;µF capacitor keeps the flight computer running through a servo spike.</p>
+
+            <div class="cs-cols hx-cols">
+              <div class="cs-panel">
+                <span class="cs-panel-label">Vehicle · Avionics</span>
+                <div class="cs-node">3S LiPo, 700 mAh<em>XT30 · battery power</em></div>
+                <div class="cs-arrow"><svg viewBox="0 0 11 16"><path d="M5.5 0v11M1.5 8l4 4.5 4-4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div class="hx-row3">
+                  <div class="cs-node">6.0 V UBEC<em>servo rail · 1000 µF</em></div>
+                  <div class="cs-node">5.0 V UBEC<em>sensor rail</em></div>
+                  <div class="cs-node">1N5819 + 1000 µF<em>~48 ms hold-up</em></div>
+                </div>
+                <div class="cs-arrow"><svg viewBox="0 0 11 16"><path d="M5.5 0v11M1.5 8l4 4.5 4-4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div class="cs-node core">Arduino Nano ESP32<em>flight computer · runs GNC's flight code</em></div>
+                <div class="cs-bus">
+                  <span><svg viewBox="0 0 9 14"><path d="M4.5 0v10M1 7l3.5 4 3.5-4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>I²C · D2/D3</span>
+                  <span><svg viewBox="0 0 9 14"><path d="M4.5 0v10M1 7l3.5 4 3.5-4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>I²C · A4/A5</span>
+                </div>
+                <div class="cs-row">
+                  <div class="cs-node">IMU + ADC<em>LSM6DS3 · ADS1115</em></div>
+                  <div class="cs-node">LIDAR-Lite v4<em>height · 5 cm to 10 m</em></div>
+                </div>
+                <div style="margin-top:14px;padding-top:13px;border-top:1px dashed var(--line-light)">
+                  <div class="cs-node bypass">Servo → ball valve<em>D5 pulse · valve is Propulsion's</em></div>
+                </div>
+              </div>
+
+              <div class="cs-link">
+                <span class="lbl">ESP-NOW<br>radio</span>
+                <svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M2 12 q8 -8 16 0 t16 0 t16 0 t16 0 t16 0" fill="none" stroke="#A38C57" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                  <path d="M88 6l7 6-7 6" fill="none" stroke="#A38C57" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                </svg>
+                <span class="lbl">two-way<br>link</span>
+              </div>
+
+              <div class="cs-panel">
+                <span class="cs-panel-label">Ground · GNC</span>
+                <div class="cs-node">Ground station<em>GNC flight code + dashboard</em></div>
+                <div class="cs-arrow"><svg viewBox="0 0 11 16"><path d="M5.5 0v11M1.5 8l4 4.5 4-4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div class="cs-node">Telemetry<em>height · attitude · rail volts</em></div>
+              </div>
+            </div>
+
+            <p class="cs-key"><b>Every module sits in a socket and every lead has a keyed plug</b>, so any part swaps in under 5 minutes without cutting a wire.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Interactive board -->
+  <section class="band-dark pad">
+    <div class="wrap">
+      <div class="sec-h" style="max-width:760px">
+        <p class="kicker">Interactive · the flight board</p>
+        <h2>TG-AV-004, drawn from its KiCad file.</h2>
+        <p class="lede" style="font-size:17px">Flip it, switch between the bare board, the built board and the copper on its own, and tap any trace or pin to light up its whole connection. The drawing comes from the same file the manufacturing Gerbers were made from.</p>
+      </div>
+      <div class="hx-embed">
+        <iframe id="tgBoardFrame" data-src="files/tg-av-004-board.html" title="Interactive TG-AV-004 flight board" style="height:1000px"></iframe>
+      </div>
+      <p class="hx-embed-alt"><a href="files/tg-av-004-board.html" target="_blank" rel="noopener">Open the board viewer full screen ↗</a></p>
+    </div>
+  </section>
+
+  <!-- Decisions for reliability -->
+  <section class="band-light pad">
+    <div class="wrap">
+      <div class="sec-h">
+        <p class="kicker">Decisions and changes</p>
+        <h2 style="color:var(--on-light)">Built for reliability, because the last one wasn't.</h2>
+        <p class="prose" style="margin-top:14px">Each change in Sprint 3 traces back to something that failed or ran out of margin in Sprint 2.</p>
+      </div>
+      <div class="grid3">
+        <div class="card"><span class="label">Hand wiring → copper</span><h4>A real circuit board</h4><p>The Sprint 2 demo failed on hand-wired perfboard connections. TG-AV-004 is 60 x 80 mm, two layers, every connection in copper (KiCad: 0 rule errors, 0 unconnected pins), made by PCBWay.</p></div>
+        <div class="card"><span class="label">Repair → swap</span><h4>Keyed plugs, socketed modules</h4><p>Keyed JST-PH, servo and XT30 plugs, and every module in a socket, so any part swaps in under 5 minutes without cutting a wire.</p></div>
+        <div class="card"><span class="label">Brown-outs → separate rails</span><h4>Servo spikes can't reset it</h4><p>Separate 6.0 V servo and 5.0 V sensor regulators, and a Schottky diode plus 1000 uF hold-up capacitor: the flight computer keeps running for ~48 ms if battery input is lost.</p></div>
+        <div class="card"><span class="label">Range → LIDAR</span><h4>A height sensor that reaches</h4><p>A Garmin LIDAR-Lite v4 replaced the VL53L0X, for 5 cm to 10 m of range against about 1.2 m. On the bench it read within 1 cm of a tape at 150, 300 and 500 mm.</p></div>
+        <div class="card"><span class="label">One path → a backup</span><h4>Sprint 2 kept flying</h4><p>I kept the Sprint 2 system working as a backup while the new board was built: my teammates rebuilt it on a breadboard, and Jonah turned it into a backup PCB.</p></div>
+        <div class="card"><span class="label">Guesswork → go/no-go</span><h4>Test before every session</h4><p>I wrote bench self-test sketches (power, sensors, I2C, servo, pin shorts, each printing PASS, CHECK or FAIL). With a 60-second wiggle test, they became the team's go/no-go before every session.</p></div>
+      </div>
+
+      <div class="hx-callout">
+        <span class="label">Biggest failure and fix</span>
+        <p><strong>Board #1 burned at first power-up.</strong> One regulator's input and output leads used the same 2-pin plug and were swapped. I retired it, labelled every lead IN or OUT, and changed first power-up to a current-limited bench supply, one plug at a time. <strong>Board #2 came up clean.</strong></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Demo -->
+  <section class="band-dark pad">
+    <div class="wrap">
+      <div class="two hx-demo">
+        <div class="prose">
+          <p class="kicker">Demo day · December 10</p>
+          <h2 style="font-size:clamp(26px,3.6vw,36px);font-weight:300;margin:10px 0 18px;color:var(--on-dark)">The avionics worked. The vehicle couldn't fly.</h2>
+          <p>The new board did its job: it powered up, talked to the ground station and ran GNC's flight code on the vehicle. On the day, though, the hopper couldn't fly. The team's investigation points to Propulsion's pressure regulator freezing open, so it could no longer regulate, and a retest then broke the ceramic safety disc that protects it.</p>
+          <p>The night before, we had flown <strong>two hops on the rig with the new board</strong>, and caught them on video. For avionics, that was what Sprint 3 was built for: a board the vehicle could rely on.</p>
+        </div>
+        <figure class="hx-video">
+          <video class="shot" controls playsinline preload="none" poster="images/Hopper_two_hops_poster.jpg" width="720" height="1280" aria-label="Video of the hopper making two hops on its vertical test rig the night before the demo">
+            <source src="images/Hopper_two_hops_video.mp4" type="video/mp4">
+          </video>
+          <figcaption>Two hops on the rig with TG-AV-004, the night before the demo.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- What I owned + numbers -->
+  <section class="band-light pad">
+    <div class="wrap">
+      <div class="two">
+        <div class="prose">
+          <p class="kicker">What I owned</p>
+          <ul>
+            <li>Leading the four-person avionics team across Sprints 2 and 3, and every electrical interface with GNC, Propulsion and Structures.</li>
+            <li>The TG-AV-004 flight board in KiCad: power, connectors, layout, design checks and bring-up.</li>
+            <li>The Sprint 2 radio-linked flight computer that cut lifted avionics to ~160 g, against a ~700 g estimate for carrying the Sprint 1 electronics.</li>
+            <li>Sensor integration and verification: LIDAR height within 1 cm, IMU at rest, servo rail under load, and 60 minutes of run time on one battery.</li>
+            <li>Bench self-test firmware and the wiggle-test go/no-go, and the power-up procedure that brought board #2 up clean.</li>
+            <li>In Sprint 1, the second Istari design pass on the valve-driver circuit, which I completed on my own.</li>
+          </ul>
+        </div>
+        <div class="prose hx-meta">
+          <p style="font-size:15px;color:var(--on-light-soft);margin-top:22px"><strong>Team</strong>: avionics, Sprints 2 and 3: Zaire Williams (lead), Jonah Goldstein, Ashton Flather, Anna Erskine. Part of Team Gray, with the GNC, Propulsion and Structures subteams.</p>
+          <p style="font-size:15px;color:var(--on-light-soft);margin-top:12px"><strong>Tools</strong>: KiCad, Arduino (ESP32), and Circuit Bench, a circuit-simulation tool I built to check designs before building them. I used an AI agent for PCB layout scripts, firmware and design calculations, and verified every result on hardware.</p>
+          <div class="hx-dl">
+            <a class="btn btn-solid" href="files/16.83_avionics_report_section.pdf" target="_blank" rel="noopener">Read the avionics report (PDF, 12 pages)</a>
+            <a class="btn btn-line" href="files/TG-AV-004_kicad.zip" download>KiCad board files (ZIP)</a>
+            <a class="btn btn-line" href="files/TG-AV-004_gerbers.zip" download>Gerber and drill files (ZIP)</a>
+          </div>
+        </div>
+      </div>
+      <div class="hx-numbers">
+        <p class="kicker">Key numbers</p>
+          <div class="hx-tablewrap">
+            <table class="dtable hx-table">
+              <thead><tr><th>Number</th><th>What it is</th><th>Basis</th></tr></thead>
+              <tbody>
+                <tr><td>4 people</td><td>Avionics team I led, Sprints 2 and 3</td><td>Fact</td></tr>
+                <tr><td>~160 g vs ~700 g</td><td>Sprint 2 lifted avionics, against moving the Sprint 1 stand electronics on board</td><td>Estimate (Circuit Bench)</td></tr>
+                <tr><td>~158 g of 185 g</td><td>Sprint 3 avionics mass against its budget (~15% margin)</td><td>Estimate (parts roll-up, not yet weighed)</td></tr>
+                <tr><td>60 x 80 mm, 2 layers, 39 parts</td><td>TG-AV-004 rev K flight board</td><td>Design file</td></tr>
+                <tr><td>0 and 0</td><td>KiCad rule errors and unconnected pins</td><td>Measured (KiCad check)</td></tr>
+                <tr><td>Under 5 min</td><td>Time to swap any part without cutting a wire</td><td>Met by design</td></tr>
+                <tr><td>~48 ms</td><td>Flight computer keeps running if battery input is lost</td><td>Calculation</td></tr>
+                <tr><td>Within 1 cm</td><td>LIDAR height against a tape at 150, 300 and 500 mm; tracked to 1 m</td><td>Measured (Dec 7)</td></tr>
+                <tr><td>5 cm to 10 m</td><td>LIDAR range, against ~1.2 m for the Sprint 2 VL53L0X</td><td>Datasheet</td></tr>
+                <tr><td>0.983 g</td><td>IMU reading at rest (limit 1 g, within 5%)</td><td>Measured</td></tr>
+                <tr><td>5.75 V</td><td>Lowest servo rail in a full sweep (limit 4.8 to 6.8 V), no reset</td><td>Measured (Dec 6)</td></tr>
+                <tr><td>0 faults</td><td>60-second wiggle test with the board on the vehicle</td><td>Measured (Dec 7)</td></tr>
+                <tr><td>4 to 6 ms, ~0% loss</td><td>Radio round trip in Sprint 2 link tests (2.4 ms on the bench)</td><td>Measured</td></tr>
+                <tr><td>60 min</td><td>One 700 mAh pack through a test session, ending at ~11.3 V</td><td>Measured</td></tr>
+                <tr><td>~2.4 h</td><td>Pad endurance at ~0.23 A</td><td>Calculation</td></tr>
+                <tr><td>8 of 12</td><td>Avionics requirements met (2 partial, 2 not met)</td><td>Final report</td></tr>
+              </tbody>
+            </table>
+          </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery -->
+  <section class="band-dark pad">
+    <div class="wrap">
+      <div class="sec-h"><p class="kicker">Gallery</p><h2>The hardware, and how it grew.</h2></div>
+      <div class="figrow">
+        <figure>
+          <img class="shot" src="images/Hopper_flight_board_image.jpg" width="1050" height="1400" loading="lazy" alt="The assembled TG-AV-004 flight board on the vehicle, with the Nano ESP32, IMU and ADC modules in sockets and white keyed plugs along its edge">
+          <figcaption>TG-AV-004 built and mounted: the Nano ESP32, IMU and ADC in sockets, with the keyed JST-PH plugs along the edge.</figcaption>
+        </figure>
+        <figure>
+          <img class="shot" src="images/Hopper_lidar_image.jpg" width="1050" height="1400" loading="lazy" alt="The LIDAR-Lite v4 sensor mounted lens down under the hopper's body, with its shortened cable running up to the board">
+          <figcaption>LIDAR-Lite v4 on the vehicle, lens down, 10 cm above the ground, with its shortened cable.</figcaption>
+        </figure>
+      </div>
+      <figure class="hx-diagram" style="margin-top:22px">
+        <a href="images/Hopper_block_diagram_sprint3_image.png" target="_blank" rel="noopener"><img src="images/Hopper_block_diagram_sprint3_image.png" width="1800" height="918" loading="lazy" alt="Block diagram of the TG-AV-004 rev K board: 3S battery feeding a 6 V UBEC for the servo, a 5 V UBEC for the LIDAR, and a diode and capacitor hold-up for the Nano ESP32, which talks to the IMU, ADC and LIDAR over I2C and to the GNC ground station by ESP-NOW radio"></a>
+        <figcaption>TG-AV-004 rev K block diagram. Red is battery power, black the regulated 6 V and 5 V rails, teal the signals, dashed purple the radio link.</figcaption>
+      </figure>
+      <figure class="hx-diagram" style="margin-top:22px">
+          <a href="images/Hopper_block_diagram_sprint2_image.png" target="_blank" rel="noopener"><img src="images/Hopper_block_diagram_sprint2_image.png" width="1800" height="680" loading="lazy" alt="Sprint 2 avionics block diagram: a radio-linked Nano ESP32 on one 3S LiPo with a 6 V servo regulator, VL53L0X height sensor, IMU and temperature probe"></a>
+          <figcaption>Sprint 2 avionics on the carriage: radio-linked Nano ESP32, one 3S LiPo, 6 V servo regulator, height, IMU and temperature sensors.</figcaption>
+      </figure>
+      <figure class="hx-diagram" style="margin:22px auto 0;max-width:820px">
+          <a href="images/Hopper_wiring_sprint1_image.png" target="_blank" rel="noopener"><img src="images/Hopper_wiring_sprint1_image.png" width="1600" height="1081" loading="lazy" alt="Sprint 1 thrust-stand wiring: HX711 and four load cells on the 5 V side of an Arduino Mega, and a MOSFET driving the 24 V valve coil with a flyback diode"></a>
+          <figcaption>Sprint 1 thrust-stand wiring: HX711 and load cells on the 5 V side, MOSFET valve driver on the 24 V side.</figcaption>
+      </figure>
+
+      <div class="pn">
+        <a href="#ge"><small>Previous</small><b>GE Vernova — Turbine Repair</b></a>
+        <a class="next" href="#supervision"><small>Next</small><b>Multi-Robot Supervision</b></a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ======================= PAGE: MULTI-ROBOT SUPERVISION =======================
+     MIT 16.400, Fall 2026. Numbers are copied exactly from the project brief.
+     Public-safe: the embedded testbed is the stand-alone copy (no database, saves
+     only as downloads). No participant data, no private links. -->
+<div class="view" id="view-supervision">
+  <section class="band-dark case-head" style="padding-bottom:56px">
+    <div class="wrap">
+      <p class="kicker">MIT 16.400 Human Systems Engineering · Fall 2026</p>
+      <h1><strong>Multi-Robot Supervision</strong></h1>
+      <p class="sum">Built the testbed, ran the analysis and wrote the paper for a study of how much decision authority to give inspection robots supervised through a 3 s delay.</p>
+      <div class="chips">
+        <span class="chip">Human-robot supervision</span><span class="chip">Task analysis</span><span class="chip">Experiment testbed</span><span class="chip">Within-subjects design</span><span class="chip">Repeated-measures ANOVA</span><span class="chip">AIAA-format paper</span>
+      </div>
+      <figure style="margin-top:34px">
+        <img class="shot" src="images/Supervision_console_level2_image.jpg" width="1600" height="950" alt="The ground operator console at Level 2: a fleet map of four robots around the station, a delayed camera view showing a possible impact, a decision panel with the robot's recommendation and Approve or Choose different buttons, and a queue of four flags waiting">
+        <figcaption>The operator console at Level 2 (management by consent): four robots, four flags waiting; the selected flag shows the robot's recommendation, its confidence, and Approve or Choose different.</figcaption>
+      </figure>
+
+      <div class="hx-stats" aria-label="Headline numbers">
+        <div class="hx-stat"><b>9.9 s <span>vs</span> 5.3 s</b><span>Robot idle time per flag, Level 3 vs Level 1 (5.2 s at Level 2)</span></div>
+        <div class="hx-stat"><b>77% <span>vs</span> 86%</b><span>Hull inspection coverage, Level 3 vs Levels 1 and 2</span></div>
+        <div class="hx-stat"><b>35 of 36</b><span>Wrong robot recommendations caught; 18 of 18 at Level 2</span></div>
+        <div class="hx-stat"><b>324 flags</b><span>6 people, 36 trials in the pilot; each condition ran once in every order position</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Concept -->
+  <section class="band-light pad">
+    <div class="wrap">
+      <div class="two">
+        <div class="prose">
+          <p class="kicker">The question</p>
+          <h2 style="font-size:clamp(26px,3.6vw,36px);font-weight:300;margin:10px 0 18px;color:var(--on-light)">Who should decide: the operator or the robot?</h2>
+          <p>One ground operator supervises two or four free-flying robots inspecting the hull of a lunar-orbit station, with a 3 s round-trip delay. The robots fly on their own from waypoint commands, so the operator only makes decisions: when a robot flags suspected damage, what should happen next?</p>
+        </div>
+        <div class="prose">
+          <p>The course asked each team to pick a human-systems problem, design a system concept and plan an experiment to test it. <strong>We went further and ran a pilot of the experiment.</strong> I was one of three on the team, with Stone Smith and Cole Armstrong. I owned the testbed, the analysis and the written reports.</p>
+          <h3 style="margin-top:22px">Task analysis first</h3>
+          <p>I wrote the hierarchical task analysis, the timeline analysis and the three automation levels. The task analysis found that errors cluster around switching between robots, the delay, and trusting imperfect recommendations. Those three findings set eight interface requirements for the console.</p>
+        </div>
+      </div>
+      <figure class="csfig" style="margin-top:56px">
+            <h4>One operator, a delayed link, two or four robots</h4>
+            <p class="sub">The console is the only place a decision is made; the robots fly and survey on their own between flags.</p>
+            <div class="cs-cols hx-cols">
+              <div class="cs-panel">
+                <span class="cs-panel-label">Ground</span>
+                <div class="cs-node">Ground operator<em>makes decisions only</em></div>
+                <div class="cs-arrow"><svg viewBox="0 0 11 16"><path d="M5.5 0v11M1.5 8l4 4.5 4-4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div class="cs-node core">Supervisory console<em>the testbed</em></div>
+                <ul class="hx-list">
+                  <li>Fleet map + robot status</li>
+                  <li>Delayed camera view</li>
+                  <li>Decision panel (L1 / L2 / L3)</li>
+                  <li>Flag queue</li>
+                  <li>Safety alert strip</li>
+                </ul>
+              </div>
+              <div class="cs-link">
+                <span class="lbl">uplink 1.5 s<br>downlink 1.5 s</span>
+                <svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M2 12 q8 -8 16 0 t16 0 t16 0 t16 0 t16 0" fill="none" stroke="#A38C57" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                  <path d="M88 6l7 6-7 6" fill="none" stroke="#A38C57" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                </svg>
+                <span class="lbl">3 s<br>round trip</span>
+              </div>
+              <div class="cs-panel">
+                <span class="cs-panel-label">Lunar-orbit station</span>
+                <div class="cs-row">
+                  <div class="cs-node">R1<em>onboard control</em></div>
+                  <div class="cs-node">R2<em>onboard control</em></div>
+                </div>
+                <div class="cs-row" style="margin-top:10px">
+                  <div class="cs-node bypass">R3<em>4-robot trials</em></div>
+                  <div class="cs-node bypass">R4<em>4-robot trials</em></div>
+                </div>
+                <div class="cs-arrow"><svg viewBox="0 0 11 16"><path d="M5.5 0v11M1.5 8l4 4.5 4-4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div class="cs-node">Station hull<em>inspection · keep-out zones</em></div>
+              </div>
+            </div>
+            <p class="cs-key">Robots <b>R3 and R4</b> fly only in the four-robot trials.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Three levels -->
+  <section class="band-dark pad">
+    <div class="wrap">
+      <div class="sec-h">
+        <p class="kicker">Three levels of automation</p>
+        <h2>The same flag, three ways to decide it.</h2>
+        <p class="prose" style="margin-top:14px">The levels differ only in who decides what to do about a suspected damage flag.</p>
+      </div>
+      <div class="grid3">
+        <div class="card">
+          <span class="label">Level 1 · Manual</span>
+          <h4>The operator alone</h4>
+          <p>The operator looks at the delayed image and decides what the robot should do.</p>
+          <p class="hx-fig"><b>3.8 s</b> operator decision time per flag<br><b>5.3 s</b> robot idle time per flag</p>
+        </div>
+        <div class="card">
+          <span class="label">Level 2 · Management by consent</span>
+          <h4>The operator approves</h4>
+          <p>The robot recommends an action with its confidence. Nothing happens until the operator approves it or chooses different.</p>
+          <p class="hx-fig"><b>3.7 s</b> operator decision time per flag<br><b>5.2 s</b> robot idle time per flag</p>
+        </div>
+        <div class="card">
+          <span class="label">Level 3 · Management by exception</span>
+          <h4>The robot acts unless vetoed</h4>
+          <p>The robot carries out its recommendation unless the operator vetoes it within 10 s.</p>
+          <p class="hx-fig"><b>4.0 s</b> average time to veto (median 3.3 s)<br><b>9.9 s</b> robot idle time per flag</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testbed -->
+  <section class="band-dark pad" style="padding-top:0">
+    <div class="wrap">
+      <div class="two-even">
+        <div class="prose">
+          <p class="kicker">The testbed</p>
+          <h2 style="font-size:clamp(26px,3.6vw,36px);font-weight:300;margin:10px 0 18px;color:var(--on-dark)">A console participants actually used.</h2>
+          <p>I designed a browser-based operator console from the task analysis and built it with an AI coding assistant from my specification. It has a fleet map, a delayed camera view, a decision panel, a flag queue and a safety-alert strip.</p>
+        </div>
+        <div class="prose" style="padding-top:34px">
+          <ul style="margin-top:0">
+            <li>Generates a new camera image for every flag, so nobody could memorize answers.</li>
+            <li>Sets each participant's condition order from a balanced Latin square.</li>
+            <li>Freezes the screen for situation-awareness questions and runs the NASA-TLX workload survey.</li>
+            <li>Logs every click and robot state, and saves each session as downloadable files.</li>
+          </ul>
+          <p>Scripted bot runs checked the logging before any real participant. I wrote a 2-page guide so Stone and Cole could run sessions on their own laptops.</p>
+        </div>
+      </div>
+
+      <div class="hx-try" id="simTry">
+        <div class="hx-try-cover">
+          <img src="images/Supervision_console_level2_image.jpg" width="1600" height="950" loading="lazy" alt="">
+          <div class="hx-try-msg">
+            <p class="kicker">Try it</p>
+            <h3>Run the testbed here</h3>
+            <p>This is the stand-alone copy of the console: the same briefing, practice and trials. It saves nothing unless you download your session. Tick Quick test mode for 30-second trials. Best on a laptop.</p>
+            <button class="btn btn-solid" type="button" id="simStart">Load the testbed</button>
+          </div>
+        </div>
+      </div>
+      <p class="hx-embed-alt"><a href="files/hull_inspection_sim.html" target="_blank" rel="noopener">Open the testbed in a new tab ↗</a> · <a href="files/hull_inspection_sim.html" download>Download it (HTML, 82 KB)</a></p>
+    </div>
+  </section>
+
+  <!-- Experiment + results -->
+  <section class="band-light pad">
+    <div class="wrap">
+      <div class="two">
+        <div class="prose">
+          <p class="kicker">The pilot</p>
+          <h2 style="font-size:clamp(26px,3.6vw,36px);font-weight:300;margin:10px 0 18px;color:var(--on-light)">Check the data before touching it.</h2>
+          <p>Six MIT juniors and seniors completed all six conditions. Stone ran three of the final six sessions and Cole two; I ran the replacement P1 session.</p>
+          <p>Before any analysis I checked the data and found three problems: one session run in the testbed's quick-test mode (replaced with a new participant), participant initials typed into the experimenter field (removed), and a survey question two people misread (scored from the other two questions).</p>
+          <p>I ran two-way repeated-measures ANOVAs in Python and re-ran the main results from the raw files with a second statistics library to confirm them.</p>
+        </div>
+        <div>
+          <div class="card hx-design">
+            <span class="label">Experiment design</span>
+            <ul class="facts">
+              <li><strong>Design</strong>: 3 × 2 within-subjects. Three automation levels × two or four robots.</li>
+              <li><strong>Order</strong>: balanced Latin square; each condition ran once in every order position.</li>
+              <li><strong>Sample</strong>: 6 people, 36 trials, 324 flags.</li>
+              <li><strong>Session</strong>: 21 to 25 min per participant.</li>
+              <li><strong>Measures</strong>: robot idle time, hull coverage, decision accuracy, situation awareness (screen-freeze questions), NASA-TLX workload.</li>
+              <li><strong>Analysis</strong>: two-way repeated-measures ANOVA, main results confirmed with a second library.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="two" style="margin-top:64px">
+        <div class="prose">
+          <p class="kicker">Biggest surprise</p>
+          <h2 style="font-size:clamp(26px,3.6vw,36px);font-weight:300;margin:10px 0 18px;color:var(--on-light)">Letting robots act on their own made them slower.</h2>
+          <p>Management by exception was supposed to speed things up, but it nearly doubled robot idle time. The robots waited out the 10 s veto window on purpose, to give people a chance to veto, while people made up their minds in about 4 s.</p>
+          <p><strong>No fixed window could match Level 2's speed and still catch every robot error</strong>, which became the paper's main design recommendation: size veto windows from measured decision times. A 5 s or 7 s window would still have caught 61% and 89% of the pilot's vetoes in time.</p>
+        </div>
+        <div class="prose" style="padding-top:34px">
+          <p class="note" style="margin-top:0">The pilot is small (N = 6), so only the robot idle time and coverage effects are statistically reliable. The other results are pilot trends.</p>
+        </div>
+      </div>
+      <figure class="hx-diagram hx-chart" style="margin-top:34px">
+            <a href="images/Supervision_idle_time_image.png" target="_blank" rel="noopener"><img src="images/Supervision_idle_time_image.png" width="1600" height="490" loading="lazy" alt="Bar chart of robot idle time per flag: Level 1 is 3.8 s of operator decision plus 1.5 s uplink, 5.3 s; Level 2 is 3.7 s plus 1.5 s, 5.2 s; Level 3 is 9.9 s, with vetoes made at 4.0 s but the robot holding for the 10 s veto window"></a>
+            <figcaption>Where robot idle time comes from. At Levels 1 and 2 it is the operator's decision plus the 1.5 s uplink; at Level 3 the robot holds for the 10 s veto window, even though vetoes came at about 4 s.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- What I owned + numbers -->
+  <section class="band-light pad" style="padding-top:0">
+    <div class="wrap">
+      <div class="two">
+        <div class="prose">
+          <p class="kicker">What I owned</p>
+          <ul>
+            <li>The hierarchical task analysis, the timeline analysis and the three automation levels, and the draft experiment.</li>
+            <li>The testbed's design and build, and the 2-page guide teammates used to run sessions.</li>
+            <li>The replacement P1 session, the data checks and cleaning, and all of the statistics.</li>
+            <li>The AIAA-format paper: five tables, five figures, six appendices and 29 references.</li>
+          </ul>
+        </div>
+        <div class="prose hx-meta">
+          <p style="font-size:15px;color:var(--on-light-soft);margin-top:22px"><strong>Team</strong>: Zaire Williams, Stone Smith, Cole Armstrong. Stone and Cole ran most of the pilot sessions and reviewed the paper.</p>
+          <p style="font-size:15px;color:var(--on-light-soft);margin-top:12px"><strong>Tools</strong>: Python for the analysis. I built the testbed with an AI coding assistant, checked its logged data against the raw event logs, and re-ran the statistics with a second library.</p>
+          <div class="hx-dl">
+            <a class="btn btn-solid" href="files/16.400_final_paper.pdf" target="_blank" rel="noopener">Read the paper (PDF, 15 pages)</a>
+            <a class="btn btn-line" href="files/hull_inspection_sim.html" target="_blank" rel="noopener">Open the testbed</a>
+          </div>
+        </div>
+      </div>
+      <div class="hx-numbers">
+        <p class="kicker">Key numbers</p>
+          <div class="hx-tablewrap">
+            <table class="dtable hx-table">
+              <thead><tr><th>Number</th><th>What it is</th><th>Basis</th></tr></thead>
+              <tbody>
+                <tr><td>6 people, 36 trials, 324 flags</td><td>Pilot sample; each condition ran once in every order position</td><td>Measured</td></tr>
+                <tr><td>9.9 s vs 5.3 s</td><td>Robot idle time per flag, Level 3 vs Level 1 (5.2 s at Level 2)</td><td>Measured</td></tr>
+                <tr><td>77% vs 86%</td><td>Hull inspection coverage, Level 3 vs Levels 1 and 2</td><td>Measured</td></tr>
+                <tr><td>F(2, 10) = 237, p &lt; .001</td><td>Effect of automation level on robot idle time (ηp² = .98)</td><td>Measured (repeated-measures ANOVA)</td></tr>
+                <tr><td>99.1% (321 of 324)</td><td>Decision accuracy across all six conditions</td><td>Measured</td></tr>
+                <tr><td>35 of 36</td><td>Wrong robot recommendations caught; 18 of 18 at Level 2, the one miss at Level 3 with four robots</td><td>Measured</td></tr>
+                <tr><td>3.8 s and 3.7 s</td><td>Operator decision time per flag at Levels 1 and 2</td><td>Measured</td></tr>
+                <tr><td>4.0 s</td><td>Average time to veto at Level 3 (median 3.3 s), all inside the 10 s window</td><td>Measured</td></tr>
+                <tr><td>0.83 vs 0.67</td><td>Situation awareness (proportion correct), Levels 1 and 2 vs Level 3; p = .075</td><td>Measured</td></tr>
+                <tr><td>22 of 100</td><td>Mean workload (raw NASA-TLX); no effect of automation level</td><td>Measured</td></tr>
+                <tr><td>15% and 31%</td><td>Share of time a Level 1 operator was busy, with two and four robots</td><td>Measured</td></tr>
+                <tr><td>21 to 25 min</td><td>Length of one participant session</td><td>Measured</td></tr>
+                <tr><td>60% and 120%</td><td>Share of time a Level 1 operator would be busy, two and four robots</td><td>Estimated (timeline analysis)</td></tr>
+                <tr><td>15, 12 and 8 s</td><td>Operator time per flag at Levels 1, 2 and 3</td><td>Estimated (timeline analysis)</td></tr>
+                <tr><td>About 10 robots</td><td>Robots one operator could supervise at the pilot's flag rate (fan-out)</td><td>Estimated (from measured times)</td></tr>
+                <tr><td>61% and 89%</td><td>Pilot vetoes a 5 s or 7 s window would still have caught in time</td><td>Estimated (from measured veto times)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="hx-tnote">Measured numbers come from the six-person pilot (Dec 8 to 9, 2026); estimated ones come from the design-stage timeline analysis or are calculated from measured data.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery -->
+  <section class="band-dark pad">
+    <div class="wrap">
+      <div class="sec-h"><p class="kicker">Gallery</p><h2>From concept to console.</h2></div>
+      <figure class="hx-diagram">
+        <a href="images/Supervision_system_concept_image.png" target="_blank" rel="noopener"><img src="images/Supervision_system_concept_image.png" width="1800" height="707" loading="lazy" alt="System concept diagram: a ground operator works a supervisory console, which talks through a comm link with 1.5 s uplink and 1.5 s downlink to free-flying inspectors R1 to R4 with onboard control, around a station hull with keep-out zones"></a>
+        <figcaption>System concept: one ground operator, the supervisory console, the 3 s round-trip link and two or four robots with onboard control.</figcaption>
+      </figure>
+      <figure style="margin-top:22px">
+        <img class="shot" src="images/Supervision_console_level3_image.jpg" width="1600" height="950" loading="lazy" alt="The console at Level 3 during a safety alert: a red banner warns that robot R4 is drifting toward a keep-out zone, while robot R1's recommendation counts down to running automatically, with the too-late part of the timer striped">
+        <figcaption>Level 3 (management by exception) during a safety alert: R4 drifts toward a keep-out zone while R1's recommendation counts down to running automatically, with the too-late zone striped.</figcaption>
+      </figure>
+      <figure style="margin-top:22px">
+        <a href="images/Supervision_flag_images_image.jpg" target="_blank" rel="noopener"><img class="shot" src="images/Supervision_flag_images_image.jpg" width="1800" height="415" loading="lazy" alt="Three generated camera images of the hull: a micrometeoroid impact with a bright-rimmed pit and small cracks, an insulation tear with a jagged gold gap, and a harmless soft lighting artifact"></a>
+        <figcaption>The three flag types participants judged (impact damage, insulation tear, harmless lighting artifact), each drawn fresh for every flag so nobody could memorize answers.</figcaption>
+      </figure>
+
+      <div class="pn">
+        <a href="#hopper"><small>Previous</small><b>Lunar Hopper Avionics</b></a>
         <a class="next" href="#drone"><small>Next</small><b>SPARKLab Soft Drone</b></a>
       </div>
     </div>
@@ -1708,7 +2326,7 @@ svg text{font-variant-numeric:slashed-zero}
         </div>
       </div>
       <div class="pn">
-        <a href="#ge"><small>Previous</small><b>GE Vernova — Turbine Repair</b></a>
+        <a href="#supervision"><small>Previous</small><b>Multi-Robot Supervision</b></a>
         <a class="next" href="#sissa"><small>Next</small><b>Aerodynamic Shape Optimization</b></a>
       </div>
     </div>
@@ -1848,7 +2466,7 @@ svg text{font-variant-numeric:slashed-zero}
             <figcaption style="text-align:center">Street near where I lived in Trieste, Italy</figcaption>
           </figure>               
           <figure>
-            <img class="shot" src="images/Venice_boat_image.JPG" alt="Venice boats">
+            <img class="shot" src="images/Venice_boat_image.jpg" alt="Venice boats">
             <figcaption style="text-align:center">Boats in Venice</figcaption>
           </figure>               
           <figure>
@@ -1892,7 +2510,7 @@ svg text{font-variant-numeric:slashed-zero}
             <figcaption style="text-align:center">My friend leaving the NYC Subway</figcaption>
           </figure>               
           <figure>
-            <img class="shot" src="images/Croatia_boat_image.jpg" alt="Beautiful Oceanside in Croatia with Boat">
+            <img class="shot" src="images/Croatia_boat_image.JPG" alt="Beautiful Oceanside in Croatia with Boat">
             <figcaption style="text-align:center">Beach in Croatia with Cruiseboat</figcaption>
           </figure>               
           <figure>
@@ -1904,7 +2522,7 @@ svg text{font-variant-numeric:slashed-zero}
             <figcaption style="text-align:center">Road in the West Coast</figcaption>
           </figure> 
           <figure>
-            <img class="shot" src="images/Venice_image.jpg" alt="Friend walking in Venice">
+            <img class="shot" src="images/Venice_image.JPG" alt="Friend walking in Venice">
             <figcaption style="text-align:center">My friend walking in Venice</figcaption>
           </figure>
           <figure>
@@ -2064,8 +2682,8 @@ svg text{font-variant-numeric:slashed-zero}
      2. Add "XXX" to the ROUTES array just below
      3. Add a link in the nav dropdown + a card in the home grid
   ====================================================== */
-  var ROUTES = ['home','furnace','cubesat','ge','drone','sissa','play','about','contact'];
-  var WORK   = ['furnace','cubesat','ge','drone','sissa'];
+  var ROUTES = ['home','furnace','cubesat','ge','hopper','supervision','drone','sissa','play','about','contact'];
+  var WORK   = ['furnace','cubesat','ge','hopper','supervision','drone','sissa'];
 
   var navlinks = document.getElementById('navlinks');
   var workdd   = document.getElementById('workdd');
@@ -2088,6 +2706,7 @@ svg text{font-variant-numeric:slashed-zero}
     navlinks.classList.remove('open'); burger.setAttribute('aria-expanded','false');
     window.scrollTo(0,0);
     if(h === 'furnace') drawRamp();
+    if(h === 'hopper') initHopper();
   }
   window.addEventListener('hashchange', route);
 
@@ -2103,6 +2722,29 @@ svg text{font-variant-numeric:slashed-zero}
     e.stopPropagation();
     var open = navlinks.classList.toggle('open');
     burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  /* ======================= PROJECT PAGE EMBEDS =======================
+     #hopper: the TG-AV-004 board viewer (files/tg-av-004-board.html) loads the
+     first time the page opens and reports its height so the frame fits.
+     #supervision: the stand-alone testbed loads only when the visitor asks.
+  ====================================================== */
+  var hopperReady = false;
+  function initHopper(){
+    if(hopperReady) return; hopperReady = true;
+    var f = document.getElementById('tgBoardFrame');
+    if(f && !f.getAttribute('src')) f.setAttribute('src', f.getAttribute('data-src'));
+  }
+  window.addEventListener('message', function(e){
+    var f = document.getElementById('tgBoardFrame');
+    if(!f || e.source !== f.contentWindow || !e.data || !e.data.tgboard) return;
+    var h = Math.max(600, Math.min(3000, Math.ceil(+e.data.h || 0)));
+    f.style.height = h + 'px';
+  });
+  var simStart = document.getElementById('simStart');
+  if(simStart) simStart.addEventListener('click', function(){
+    var box = document.getElementById('simTry');
+    box.innerHTML = '<iframe src="files/hull_inspection_sim.html" title="Hull inspection supervision testbed (stand-alone copy)"></iframe>';
   });
 
   /* ======================= RESUME =======================

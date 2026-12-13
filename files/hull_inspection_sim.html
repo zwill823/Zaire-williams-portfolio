@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hull Inspection Supervision Sim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm mission-ops console, precise and quiet until something needs the operator
+   IDEA: a ground-control supervision console for free-flying hull inspection robots
+   PICTURE: the console itself: fleet map, robot camera, decision panel, flag queue
+   COLOUR and TYPE: deep slate console; robot ID colours; amber = needs you; red = safety. Inter + JetBrains Mono
+   LAYOUT: fixed 1280x760 console scaled to fit the screen so every participant sees an identical layout */
+:root{color-scheme:dark;--bg:#0B1118;--pan:#121A24;--pan2:#0F1620;--bd:#243041;--bd2:#33445A;--ink:#E6EDF3;--mut:#94A3B8;--mut2:#C9D4DF;--amb:#FFB020;--amb2:#FFD57A;--red:#FF6B6B;--red2:#FFB3B3;--blue:#7CC4FF;--grn:#7EE2B8;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.4 Inter,system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#app{width:1280px;height:760px;position:relative;flex:none;transform-origin:center center}
+.screen{position:absolute;inset:0;display:none}.screen.on{display:block}
+button{font:inherit;color:inherit;cursor:pointer}button:disabled{cursor:not-allowed;opacity:.45}
+button:focus-visible,input:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+.btn{min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--bd2);background:var(--pan2);font-weight:600;font-size:14px}
+.btn.primary{background:var(--amb);border-color:var(--amb);color:#1A1206}
+.btn.ghost{background:transparent}
+.btn.big{min-height:52px;padding:0 28px;font-size:16px}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+.btn.veto{border:2px solid var(--amb);background:transparent;color:var(--amb2);width:100%;min-height:50px;font-size:16px}
+.btn.red{background:var(--red);border-color:var(--red);color:#1A0708}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
+@keyframes blink{50%{opacity:.3}}.blink{animation:blink 1.2s infinite}
+@keyframes pulse{0%{stroke-opacity:1;r:9}100%{stroke-opacity:0;r:17}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.mono{font-family:var(--mono)}
+.card{background:var(--pan);border:1px solid var(--bd);border-radius:14px}
+.page{padding:44px 64px;height:100%;display:flex;flex-direction:column;gap:18px}
+.page h1{margin:0;font-size:34px;line-height:1.1}
+.page p{margin:0;color:var(--mut2);font-size:16px;max-width:860px}
+.muted{color:var(--mut)}
+</style>
+</head>
+<body>
+<div id="stage"><div id="app">
+
+<!-- SETUP -->
+<style>
+.dbs{padding:10px 12px;border-radius:9px;border:1px solid var(--bd2);background:var(--pan2);font-size:14px;color:var(--mut2)}.dbs.ok{border-color:#2D6A52;background:#0F1F19;color:#BDEFD9}.dbs.bad{border-color:#7A3A3A;background:#2A1416;color:var(--red2)}
+.xtools{padding:12px 18px}.xtools summary{cursor:pointer;font-size:15px;color:var(--mut2)}
+#setup .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+#setup label{display:flex;flex-direction:column;gap:6px;font-weight:600;color:var(--mut2)}
+#setup input[type=number],#setup input[type=text]{font:inherit;font-size:18px;padding:10px 12px;border-radius:9px;border:1px solid var(--bd2);background:var(--pan2);color:var(--ink);width:220px}
+.chk{flex-direction:row!important;align-items:center;gap:10px!important;font-weight:500!important}
+.chk input{width:20px;height:20px}
+.order{display:flex;flex-wrap:wrap;gap:8px}
+.order span{padding:6px 10px;border-radius:8px;border:1px solid var(--bd2);background:var(--pan2);font-family:var(--mono);font-size:13px}
+.note{font-size:13px;color:var(--mut)}
+</style>
+<div id="setup" class="screen on"><div class="page">
+  <div class="muted mono" style="font-size:12px">16.400 DESIGN PROJECT · PILOT TESTBED v1.0</div>
+  <h1>Multi-robot hull inspection: experimenter setup</h1>
+  <p>Enter the participant number before handing over the laptop. The condition order comes from a balanced Latin square, so participant numbers 1 to 6 each get a different order.</p>
+  <div class="grid card" style="padding:24px">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <label>Participant number<input id="pnum" type="number" min="1" max="99" value="1"></label>
+      <label>Experimenter initials<input id="exper" type="text" maxlength="6" placeholder="e.g. ZW"></label>
+      <label class="chk"><input id="optPractice" type="checkbox" checked>Include practice (about 3 min, recommended)</label>
+      <label class="chk"><input id="optQuick" type="checkbox">Quick test mode: 30 s trials, saved as TEST data, not for analysis</label>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="font-weight:600;color:var(--mut2)">Condition order for this participant</div>
+      <div id="orderPrev" class="order"></div>
+      <div class="note">L = automation level (1 flag only, 2 consent, 3 exception), 2R/4R = number of robots. Each trial is 2.5 min and ends with a short workload survey.</div>
+      <div id="dbStatus" class="dbs">Checking connection to the team database…</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:12px;align-items:center"><button id="btnSetup" class="btn primary big">Hand over to participant</button><span class="note">Full session is about 25 to 30 minutes.</span></div>
+  <details class="card xtools"><summary><b>Experimenter tools</b> · preview one section (nothing is saved)</summary>
+    <div class="note" style="margin:6px 0 10px">Jump to any part of the sim to check it. A purple bar in the bottom-right corner lets you speed up or exit back here. Participants never see this: they start after you click Hand over.</div>
+    <div id="pvBtns" style="display:flex;flex-wrap:wrap;gap:8px">
+      <button class="btn sm" data-pv="brief">Briefing</button><button class="btn sm" data-pv="practice">Practice (2 rounds)</button>
+      <button class="btn sm" data-pv="L1-2R">Trial L1 · 2 robots</button><button class="btn sm" data-pv="L1-4R">Trial L1 · 4 robots</button>
+      <button class="btn sm" data-pv="L2-2R">Trial L2 · 2 robots</button><button class="btn sm" data-pv="L2-4R">Trial L2 · 4 robots</button>
+      <button class="btn sm" data-pv="L3-2R">Trial L3 · 2 robots</button><button class="btn sm" data-pv="L3-4R">Trial L3 · 4 robots</button>
+      <button class="btn sm" data-pv="safety">Safety alert</button><button class="btn sm" data-pv="sagat">Situation check</button><button class="btn sm" data-pv="tlx">Workload survey</button><button class="btn sm" data-pv="end">End screen</button>
+    </div>
+  </details>
+</div></div>
+<style>#pvBar{position:absolute;bottom:10px;right:14px;z-index:50;display:none;gap:6px;align-items:center;padding:5px 8px;border-radius:10px;background:#3A1E5C;border:1px solid #8E6BD1;font-size:12px;color:#E9DDFF}
+#pvBar button{min-height:30px;padding:0 10px;border-radius:7px;border:1px solid #8E6BD1;background:transparent;color:#E9DDFF;font-size:12px;font-weight:600}
+#pvBar button.on{background:#E9DDFF;color:#2A1446}</style>
+<div id="pvBar"><b>PREVIEW · not saved</b><span>Speed</span><button data-sp="1" class="on">1×</button><button data-sp="4">4×</button><button id="pvExit">Exit preview</button></div>
+
+<!-- BRIEF -->
+<style>
+.refs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ref{padding:12px;display:flex;flex-direction:column;gap:6px}
+.ref canvas{width:100%;height:auto;border-radius:8px;background:#000}
+.ref b{font-size:15px}.ref .ra{display:flex;flex-direction:column;gap:1px;padding:7px 10px;border:1.5px solid var(--amb);border-radius:8px;background:#2A2210;color:var(--amb2);font-weight:700;font-size:15px}.ref .ra small{font-size:10.5px;letter-spacing:.08em;color:#D9B25E;font-weight:600}
+.bsec{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--mut);margin-top:2px}
+.rules div{display:flex;gap:12px;align-items:flex-start}.rules i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;background:var(--amb);color:#1A1206;font-weight:700;display:flex;align-items:center;justify-content:center}.rules i.r{background:var(--red);color:#1A0708}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rules div{padding:12px 14px;font-size:14px;color:var(--mut2)}
+.rules b{display:block;color:var(--ink);margin-bottom:3px}
+</style>
+<div id="brief" class="screen"><div class="page" style="gap:12px;padding-top:24px">
+  <h1 style="font-size:30px">You are supervising robots that inspect a space station</h1>
+  <p style="font-size:15px">Small robots fly around the outside of a station and scan its hull. When a robot sees something that might be damage, it <b style="color:var(--amb2)">raises a flag and turns amber</b>. Look at its camera image and make sure the correct action is taken. Work as accurately and as quickly as you can.</p>
+  <div class="bsec">1 · The three things a flag can be, and the correct action for each</div>
+  <div class="refs">
+    <div class="ref card"><canvas id="ref0" width="320" height="130"></canvas><b>Micrometeoroid impact</b><span class="muted">Round pit with a hard bright rim and small cracks</span><span class="ra"><small>CORRECT ACTION</small>Re-image closer</span></div>
+    <div class="ref card"><canvas id="ref1" width="320" height="130"></canvas><b>Insulation tear</b><span class="muted">Jagged gap with a gold inner layer and a lifted flap</span><span class="ra"><small>CORRECT ACTION</small>Escalate to engineering</span></div>
+    <div class="ref card"><canvas id="ref2" width="320" height="130"></canvas><b>Lighting artifact (no damage)</b><span class="muted">Soft bright or dark patch with no hard edges</span><span class="ra"><small>CORRECT ACTION</small>Ignore · resume survey</span></div>
+  </div>
+  <div class="bsec">2 · Three rules for every trial</div>
+  <div class="rules">
+    <div class="card"><i>1</i><span><b>Amber means a robot is waiting for you</b>New flags flash amber in the robot list, on the map and in the queue. Click that robot to see its image.</span></div>
+    <div class="card"><i class="r">2</i><span><b>Red safety alerts come first</b>If a robot drifts toward a keep-out zone, press <u>Hold position</u> straight away.</span></div>
+    <div class="card"><i>3</i><span><b>Everything is delayed</b>Commands take 1.5 s to reach a robot and you see confirmation 3 s after you click. Don't click twice.</span></div>
+  </div>
+  <div style="display:flex;gap:14px;align-items:center"><button id="btnBrief" class="btn primary big" style="white-space:nowrap;flex:none">Start practice</button><span class="note" style="font-size:13px">Once per trial the screen pauses to ask 3 quick questions about the robots and flags; answer from memory. After each trial you rate how demanding it was. Before each trial, a screen explains how much the robots decide on their own.</span></div>
+</div></div>
+
+<!-- INTRO (before each trial) -->
+<style>
+#intro .lvl{font-size:44px;font-weight:700;line-height:1.05}
+#intro .what{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:14px}
+#intro .what div{padding:16px;font-size:15px;color:var(--mut2)}
+#intro .what b{display:block;font-size:13px;color:var(--mut);letter-spacing:.04em;margin-bottom:6px;font-weight:600}
+.big-n{font-size:30px;font-weight:700;color:var(--ink)!important}
+</style>
+<div id="intro" class="screen"><div class="page" style="justify-content:center;gap:22px">
+  <div id="inTag" class="muted mono" style="font-size:13px"></div>
+  <div id="inLvl" class="lvl"></div>
+  <p id="inDesc" style="font-size:19px;max-width:980px;color:var(--ink)"></p>
+  <div class="what">
+    <div class="card"><b>ROBOTS THIS TRIAL</b><span id="inRob" class="big-n"></span></div>
+    <div class="card"><b>THE ROBOT WILL</b><span id="inRobot"></span></div>
+    <div class="card"><b>YOU WILL</b><span id="inYou"></span></div>
+  </div>
+  <div><button id="btnIntro" class="btn primary big">Start trial</button></div>
+</div></div>
+
+<!-- CONSOLE -->
+<style>
+#console{padding:12px;display:none;flex-direction:column;gap:10px}
+#console.on{display:flex}
+.top{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:var(--pan);border:1px solid var(--bd);border-radius:12px}
+.top .ttl{display:flex;gap:14px;align-items:baseline}.top .ttl b{font-size:15px}
+.top .ttl span{color:var(--mut);font-size:13px}
+.chips{display:flex;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;padding:6px 11px;border:1px solid var(--bd2);border-radius:8px;background:var(--pan2);font-family:var(--mono);font-size:12px;color:var(--mut)}
+.chip b{color:var(--ink)}
+.chip.wait.on{background:#3A2A08;border-color:var(--amb);color:var(--amb2);animation:glow 1.4s infinite}.chip.wait.on b{color:var(--amb2);font-size:15px}
+@keyframes glow{50%{box-shadow:0 0 0 4px rgba(255,176,32,.25)}}
+@keyframes flashA{0%,100%{box-shadow:inset 0 0 0 2px rgba(255,176,32,0)}50%{box-shadow:inset 0 0 0 2px rgba(255,176,32,1),0 0 14px rgba(255,176,32,.55)}}
+.flash{animation:flashA .5s ease-in-out 6}
+#dec.flash{border-radius:10px}
+#alert{height:46px;border-radius:12px;display:flex;align-items:center;gap:14px;padding:0 16px;border:1px solid var(--bd);background:var(--pan2);color:var(--mut);font-size:14px}
+#alert.on{background:#2A1416;border:2px solid var(--red);color:var(--red2)}
+#alert.res{background:#0F1F19;border-color:#2D6A52;color:#BDEFD9}
+#alert .grow{flex:1;display:flex;flex-direction:column;gap:1px}
+#alert .grow b{font-size:15px}
+#alert .cd{font-family:var(--mono);font-size:20px;font-weight:600}
+.holdb{min-height:44px;font-size:17px;padding:0 26px;animation:glowR 1s infinite}@keyframes glowR{50%{box-shadow:0 0 0 5px rgba(255,107,107,.35)}}
+.main{display:grid;grid-template-columns:300px minmax(0,1fr) 330px;gap:10px;height:458px}
+.panel{background:var(--pan);border:1px solid var(--bd);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.panel h3{margin:0;font-size:14px;display:flex;justify-content:space-between;align-items:baseline}
+.panel h3 small{color:var(--mut);font-weight:500;font-size:12px}
+#map{width:100%;height:210px;background:var(--pan2);border:1px solid var(--bd);border-radius:9px;display:block}
+#cards{display:flex;flex-direction:column;gap:5px}
+.rc{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:3px 9px;border-radius:9px;border:1px solid var(--bd);background:var(--pan2);min-height:42px}
+.rc.sel{background:#1C2633}
+.rc.need{box-shadow:inset 3px 0 0 var(--amb)}
+.rid{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;font-size:11px;color:#0B1118;flex:none}
+.rc .mid{flex:1;display:flex;flex-direction:column;gap:2px}
+.rc .st{font-size:12px;color:var(--mut)}
+.rc .st.need{color:var(--amb2)}.rc .st.bad{color:var(--red)}
+.rc .meta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut2)}.rc .sec{padding:0 7px;border-radius:5px;background:#1E2836;border:1px solid var(--bd2);font-weight:600}.rc .bt{display:flex;align-items:center;gap:4px}.rc .bt b{font-family:var(--mono);color:var(--ink);font-size:12px}
+.bar{height:3px;background:var(--bd);border-radius:2px;overflow:hidden}.bar i{display:block;height:3px}
+.camhead{display:flex;justify-content:space-between;align-items:center}
+.camhead b{font-size:14px;display:flex;align-items:center;gap:8px}
+.pill{padding:4px 10px;border-radius:999px;font-size:12px;background:#2A2210;color:var(--amb2);border:1px solid #8A6A1F}
+.cam{position:relative;height:350px;border-radius:9px;overflow:hidden;background:#000;border:1px solid var(--bd)}
+#cam{position:absolute;inset:0;width:100%;height:100%}
+.box{position:absolute;width:74px;height:74px;border:2px solid var(--amb);border-radius:4px;display:none;pointer-events:none}
+.boxlbl{position:absolute;padding:3px 8px;background:var(--amb);color:#1A1206;border-radius:4px;font-size:12px;font-weight:600;white-space:nowrap;display:none;pointer-events:none}
+.camtag{position:absolute;top:8px;font-family:var(--mono);font-size:11px;padding:3px 8px;background:rgba(5,8,12,.78);border-radius:6px}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.tile{background:var(--pan2);border:1px solid var(--bd);border-radius:8px;padding:5px 9px}
+.tile>span{display:block;font-size:11px;color:var(--mut)}.tile b{font-family:var(--mono);font-size:14px;white-space:nowrap}
+.dechd small{color:var(--mut);font-size:11px;letter-spacing:.06em;font-weight:600}
+.dechd h2{margin:2px 0 0;font-size:16px}.dechd p{margin:2px 0 0;font-size:12px;color:var(--mut2)}
+#dec{display:flex;flex-direction:column;gap:8px;flex:1}
+.fcard{background:var(--pan2);border:1px solid var(--bd);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:3px}
+.frow{display:flex;justify-content:space-between;align-items:center}
+.fwait{font-family:var(--mono);font-size:12px;color:var(--amb2)}
+.fcall{font-size:13px;color:var(--mut2)}
+.acts{display:flex;flex-direction:column;gap:5px}
+.act{min-height:38px;padding:0 12px;text-align:left;border-radius:8px;border:1px solid var(--bd2);background:var(--pan2);font-size:14px;font-weight:500}
+.act.on{background:var(--ink);color:#0B1118;border-color:var(--ink)}
+.row2{display:flex;gap:8px}.row2 .btn{flex:1}
+.rec{border:1px solid var(--bd2);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:5px}
+.rec small{font-size:11px;color:var(--mut);letter-spacing:.06em;font-weight:600}
+.rec b{font-size:15px}.rec .why{font-size:12px;color:var(--mut2);line-height:1.3}
+.conf{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--mut2)}
+.conf .bar{flex:1;height:5px}.conf .bar i{height:5px;background:var(--blue)}
+.veto{background:#1E1A10;border:1px solid #8A6A1F;border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:7px}
+.vrow{display:flex;justify-content:space-between;align-items:baseline;color:var(--amb2);font-size:13px;font-weight:600}
+.vrow b{font-family:var(--mono);font-size:22px}
+.vbar{position:relative;height:9px;background:#3A2F14;border-radius:5px;overflow:hidden}
+.vbar i{position:absolute;left:0;top:0;bottom:0;background:var(--amb)}
+.vbar em{position:absolute;left:0;top:0;bottom:0;width:15%;background:repeating-linear-gradient(135deg,rgba(255,107,107,.75) 0 4px,transparent 4px 8px)}
+.hint{margin:0;font-size:12px;color:var(--mut)}
+.lbl{margin:0;font-size:13px;font-weight:600}
+.stt{display:flex;align-items:center;gap:9px;padding:10px 11px;border-radius:10px;font-size:13px}
+.stt.pend{background:#0F1A26;border:1px solid #2E5576;color:#CFE6FA}
+.stt.ok{background:#0F1F19;border:1px solid #2D6A52;color:#BDEFD9}
+.stt.warn{background:#2A1416;border:1px solid #7A3A3A;color:var(--red2)}
+.empty{padding:14px;border:1px dashed var(--bd2);border-radius:10px;color:var(--mut2);font-size:13px}
+.legend{border-top:1px solid var(--bd);padding-top:7px;display:flex;flex-direction:column;gap:2px;font-size:11.5px;color:var(--mut)}
+.legend b{color:var(--mut2);font-weight:600}
+.queue{height:156px;gap:5px!important}
+.qgrid{display:grid;grid-template-columns:70px 64px minmax(0,1.6fr) 74px minmax(0,1.1fr);gap:10px;align-items:center;padding:0 10px}
+.qhead{font-size:11px;color:var(--mut);letter-spacing:.05em;font-weight:600}
+#qrows{display:flex;flex-direction:column;gap:2px}
+.qr{min-height:22px;height:22px;border-radius:7px;border:1px solid transparent;background:transparent;text-align:left;font-size:13px;width:100%}
+.qr.sel{background:#1C2633;border-color:#3B4C61}
+.qr.need .qs{color:var(--amb2);font-weight:600}
+.qr .qs{color:var(--mut2)}
+.qempty{padding:8px 10px;color:var(--mut);font-size:13px}
+</style>
+<div id="console" class="screen">
+  <header class="top">
+    <div class="ttl"><b>Hull inspection · ground console</b><span id="trialLbl"></span></div>
+    <div class="chips"><span class="chip"><i class="dot blink" style="background:var(--amb)"></i>ROUND-TRIP DELAY <b>3.0 s</b></span><span id="waitChip" class="chip wait">FLAGS WAITING <b id="waitN">0</b></span><span class="chip">TIME LEFT <b id="tLeft">2:30</b></span><span id="saveChip" class="chip" style="display:none"></span></div>
+  </header>
+  <div id="alert"></div>
+  <div class="main">
+    <section class="panel"><h3>Fleet <small>top-down · station frame</small></h3><svg id="map" viewBox="0 0 300 240" preserveAspectRatio="xMidYMid meet" aria-label="Map of robots around the station"></svg><div id="cards"></div></section>
+    <section class="panel"><div class="camhead"><b id="camTitle"></b><span class="pill">Image is 1.5 s old</span></div>
+      <div class="cam"><canvas id="cam" width="586" height="372"></canvas><div id="box" class="box"></div><div id="boxLbl" class="boxlbl"></div><div class="camtag" id="camTagL" style="left:8px"></div><div class="camtag" style="right:8px;color:var(--amb2)">DELAYED −1.5 s</div></div>
+      <div id="tiles" class="tiles"></div></section>
+    <section class="panel"><div class="dechd"><small>DECISION</small><h2 id="lvlTitle"></h2><p id="lvlSub"></p></div><div id="dec"></div>
+      <div class="legend"><div><b>Round pit, hard rim, cracks</b> → Re-image closer</div><div><b>Jagged gap, gold layer, flap</b> → Escalate to engineering</div><div><b>Soft patch, no hard edges</b> → Ignore · resume survey</div></div></section>
+  </div>
+  <section class="panel queue"><h3>Flag queue <small id="qCount"></small></h3>
+    <div class="qgrid qhead"><span>ROBOT</span><span>FLAG</span><span>ROBOT'S CALL</span><span>WAITING</span><span>STATUS</span></div>
+    <div id="qrows"></div></section>
+</div>
+
+<!-- SAGAT -->
+<style>
+#sagat{background:var(--bg)}
+.qbox{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.qbox .q{font-size:17px;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;min-width:64px;padding:0 16px;border-radius:9px;border:1px solid var(--bd2);background:var(--pan2);font-size:15px;font-weight:500}
+.opt.on{background:var(--ink);color:#0B1118;border-color:var(--ink)}
+</style>
+<div id="sagat" class="screen"><div class="page" style="gap:16px">
+  <div class="muted mono" style="font-size:13px">SITUATION CHECK · THE TRIAL IS PAUSED</div>
+  <h1>Answer from memory. The console is hidden on purpose.</h1>
+  <div id="saQs" style="display:flex;flex-direction:column;gap:12px"></div>
+  <div><button id="btnSagat" class="btn primary big" disabled>Resume trial</button></div>
+</div></div>
+
+<!-- TLX -->
+<style>
+#tlx .page{gap:10px;padding-top:26px}
+.tq{display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px;align-items:center;padding:9px 18px}
+.tq b{display:block;font-size:15px}.tq span{font-size:12.5px;color:var(--mut)}
+.tq input[type=range]{width:100%;accent-color:var(--amb);height:28px}
+.tq .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.tq.untouched input{opacity:.55}
+.tq .val{font-family:var(--mono);font-size:12px;color:var(--amb2)}
+</style>
+<div id="tlx" class="screen"><div class="page">
+  <div class="muted mono" style="font-size:13px" id="tlxTag"></div>
+  <h1 style="font-size:28px">How was that trial? Move every slider.</h1>
+  <div id="tlxQs" class="card" style="padding:6px 0"></div>
+  <div style="display:flex;gap:14px;align-items:center"><button id="btnTlx" class="btn primary big" disabled>Continue</button><span id="tlxNote" class="note">Move each slider at least once, even if you leave it where it started.</span></div>
+</div></div>
+
+<!-- BREAK -->
+<div id="brk" class="screen"><div class="page" style="justify-content:center">
+  <h1 id="brkTitle"></h1><p id="brkText"></p><div><button id="btnBrk" class="btn primary big">Continue</button></div>
+</div></div>
+
+<!-- END -->
+<style>
+#end table{border-collapse:collapse;font-size:13px;width:100%}
+#end th,#end td{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:right;font-family:var(--mono)}
+#end th:first-child,#end td:first-child{text-align:left}
+#end th{color:var(--mut);font-weight:600;font-family:Inter,sans-serif}
+.estep{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:var(--mut2)}.estep b{color:var(--ink)}.estep>i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;background:#8E6BD1;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+#end textarea{width:100%;height:70px;background:var(--pan2);color:var(--mut2);border:1px solid var(--bd2);border-radius:8px;font-family:var(--mono);font-size:11px}
+</style>
+<div id="end" class="screen"><div class="page" style="gap:12px;padding-top:30px">
+  <h1>Session complete. Thank you!</h1>
+  <p style="font-size:19px;color:var(--ink)">Please hand the laptop back to the experimenter now.</p>
+  <div class="card" style="padding:16px 20px;display:flex;flex-direction:column;gap:12px;border-color:#8E6BD1">
+    <b style="font-size:13px;letter-spacing:.08em;color:#C9B5F2">EXPERIMENTER ONLY · 3 STEPS</b>
+    <div class="estep"><i>1</i><span><b>Check the save status</b><span id="endSave" class="dbs" style="display:block;margin-top:4px"></span></span></div>
+    <div class="estep"><i>2</i><span><b>Download one backup file</b> and put it in the team folder. It holds everything from this session.<br><button id="btnDlJson" class="btn primary" style="margin-top:6px">Download backup file (session.json)</button></span></div>
+    <div class="estep"><i>3</i><span><b>Start the next participant.</b> The participant number goes up by one automatically.<br><button id="btnNew" class="btn" style="margin-top:6px">Start next participant</button></span></div>
+    <details><summary class="note" style="cursor:pointer">More options: CSV files, copy data, results summary</summary>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button id="btnDlTrials" class="btn sm">Download trials.csv</button><button id="btnDlFlags" class="btn sm">Download flags.csv</button><button id="btnCopy" class="btn sm">Copy all data</button></div>
+      <textarea id="dataBox" readonly aria-label="Session data as JSON"></textarea>
+      <div style="overflow:auto;max-height:200px;margin-top:8px"><table id="sumTbl"></table></div>
+    </details>
+  </div>
+</div></div>
+
+</div></div>
+
+<script>
+{
+/* ================= CONFIG ================= */
+const CFG={TRIAL:150,PRAC:60,QUICK:30,UP:1.5,DOWN:1.5,RTT:3,VETO:10,REIMAGE:5,DRIFT:15,SPEED:1.5,FLAGS:{2:6,4:12},WRONG:{2:1,4:2},VERSION:'1.0'};
+const ROBOTS=[{id:'R1',color:'#5DB2FF'},{id:'R2',color:'#4FD1A5'},{id:'R3',color:'#B79CFF'},{id:'R4',color:'#FF8EC4'}];
+const ACTIONS={reimage:'Re-image closer',escalate:'Escalate to engineering',ignore:'Ignore · resume survey'};
+const ACT_IDS=['reimage','escalate','ignore'];
+const CLS={mmod:{label:'Possible micrometeoroid impact',action:'reimage',cue:'Round pit with a hard rim and cracks'},tear:{label:'Insulation tear',action:'escalate',cue:'Jagged gap with a gold layer and a lifted flap'},glare:{label:'Lighting artifact, no damage',action:'ignore',cue:'Soft patch with no hard edges'}};
+const ACT2CLS={reimage:'mmod',escalate:'tear',ignore:'glare'};
+const CONDS=[{id:'L1-2R',level:1,robots:2},{id:'L2-2R',level:2,robots:2},{id:'L3-2R',level:3,robots:2},{id:'L1-4R',level:1,robots:4},{id:'L2-4R',level:2,robots:4},{id:'L3-4R',level:3,robots:4}];
+const LSQ=[0,1,5,2,4,3];
+const orderFor=p=>{const r=((p-1)%6+6)%6;return LSQ.map(x=>CONDS[(x+r)%6]);};
+const LVL={
+ 1:{name:'Level 1 · Flag only',sub:'Robot flags the area. You judge it and command.',desc:'Robots flag areas that might be damaged, then hold position and wait for you.',robot:'Flag a possible problem and hold position until your command arrives.',you:'Look at the image, choose the action, and send it.'},
+ 2:{name:'Level 2 · Management by consent',sub:'Robot recommends. Nothing happens until you respond.',desc:'Robots classify each flag and recommend an action, then hold position until you approve it or choose a different action.',robot:'Classify the area, recommend one action, and wait for your answer.',you:'Approve the recommendation, or reject it and choose a different action.'},
+ 3:{name:'Level 3 · Management by exception',sub:'Robot acts on its own unless you veto in time.',desc:'Robots classify each flag and carry out their recommendation automatically after 10 seconds unless you veto. Your veto takes 1.5 s to arrive, so a veto in the last 1.5 s is too late.',robot:'Classify the area and carry out its recommendation after 10 s.',you:'Veto in time if the robot is wrong, then choose the correct action.'}};
+
+/* ================= UTILS ================= */
+const $=id=>document.getElementById(id);
+function rng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function shuffle(a,R){for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function mmss(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+const rd=(x,n=3)=>x==null||Number.isNaN(x)?'':Math.round(x*10**n)/10**n;
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+const median=a=>{if(!a.length)return null;const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2;};
+function nowLocal(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));}
+
+/* ================= SCALE ================= */
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/760);$('app').style.transform=`scale(${s})`;}
+addEventListener('resize',fit);fit();
+
+/* ================= IMAGES ================= */
+const W=480,H=270;
+function drawHull(g,R,fx){
+  const blanket=R()<0.5;
+  if(blanket){
+    g.fillStyle='#b4bac3';g.fillRect(0,0,W,H);
+    const st=34+R()*12,off=R()*st,sk=20+R()*30;
+    g.strokeStyle='rgba(60,66,76,.32)';g.lineWidth=1;
+    for(let x=-st*3+off;x<W+st*3;x+=st){g.beginPath();g.moveTo(x,0);g.lineTo(x+sk,H);g.stroke();}
+    for(let y=off;y<H;y+=st){g.beginPath();g.moveTo(0,y);g.lineTo(W,y+4);g.stroke();}
+    for(let i=0;i<12;i++){g.strokeStyle=`rgba(255,255,255,${.05+R()*.12})`;g.lineWidth=2+R()*5;g.beginPath();const x=R()*W,y=R()*H;g.moveTo(x,y);g.quadraticCurveTo(x+R()*90-45,y+R()*90-45,x+R()*160-80,y+R()*160-80);g.stroke();}
+  }else{
+    g.fillStyle='#5f6876';g.fillRect(0,0,W,H);
+    const pw=110+R()*50,ph=80+R()*40,ox=-R()*pw,oy=-R()*ph;
+    for(let x=ox;x<W;x+=pw)for(let y=oy;y<H;y+=ph){const v=R()*18-9;g.fillStyle=`rgb(${120+v},${130+v},${146+v})`;g.fillRect(x+2,y+2,pw-4,ph-4);
+      g.fillStyle='rgba(30,34,40,.55)';for(const [a,b] of [[8,8],[pw-8,8],[8,ph-8],[pw-8,ph-8]]){g.beginPath();g.arc(x+a,y+b,1.8,0,7);g.fill();}}
+  }
+  const ang=R()*Math.PI*2,gx=W/2+Math.cos(ang)*300,gy=H/2+Math.sin(ang)*300;
+  const lg=g.createLinearGradient(gx,gy,W-gx,H-gy);lg.addColorStop(0,'rgba(255,255,255,.16)');lg.addColorStop(1,'rgba(0,0,0,.34)');g.fillStyle=lg;g.fillRect(0,0,W,H);
+  if(R()<0.45){const left=fx==null?R()<.5:fx>W/2;g.fillStyle='rgba(5,8,12,.5)';g.beginPath();
+    if(left){g.moveTo(0,0);g.lineTo(90+R()*60,0);g.lineTo(40+R()*50,H);g.lineTo(0,H);}else{g.moveTo(W,0);g.lineTo(W-90-R()*60,0);g.lineTo(W-40-R()*50,H);g.lineTo(W,H);}
+    g.closePath();g.fill();}
+}
+function drawAnomaly(g,R,cls,fx,fy){
+  const k=.6+R()*.4;
+  if(cls==='mmod'){
+    const r=5+R()*5;
+    g.strokeStyle=`rgba(20,22,26,${.3*k})`;g.lineWidth=3;g.beginPath();g.arc(fx,fy,r*1.9,0,7);g.stroke();
+    const rg=g.createRadialGradient(fx-r*.3,fy-r*.3,0,fx,fy,r);rg.addColorStop(0,`rgba(10,12,16,${.95*k})`);rg.addColorStop(1,`rgba(42,46,54,${.75*k})`);
+    g.fillStyle=rg;g.beginPath();g.arc(fx,fy,r,0,7);g.fill();
+    g.strokeStyle=`rgba(238,240,244,${.8*k})`;g.lineWidth=1.7;g.beginPath();g.arc(fx,fy,r+1.4,0,7);g.stroke();
+    const n=4+Math.floor(R()*4);g.strokeStyle=`rgba(14,16,20,${.75*k})`;g.lineWidth=1.1;
+    for(let i=0;i<n;i++){const a=R()*6.28,l=r*(.8+R()*1.5);g.beginPath();g.moveTo(fx+Math.cos(a)*(r+1.5),fy+Math.sin(a)*(r+1.5));const b=a+(R()-.5)*.35;g.lineTo(fx+Math.cos(b)*(r+l),fy+Math.sin(b)*(r+l));g.stroke();}
+    g.fillStyle=`rgba(230,232,236,${.5*k})`;for(let i=0;i<6;i++){const a=R()*6.28,d=r*(2+R()*1.5);g.fillRect(fx+Math.cos(a)*d,fy+Math.sin(a)*d,1.4,1.4);}
+  }else if(cls==='tear'){
+    const len=36+R()*32,a=R()*Math.PI,dx=Math.cos(a),dy=Math.sin(a),px=-dy,py=dx,pts=[];
+    for(let i=0;i<=9;i++){const s=-len/2+len*i/9,j=(R()-.5)*6;pts.push([fx+dx*s+px*j,fy+dy*s+py*j]);}
+    const line=()=>{g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(const p of pts.slice(1))g.lineTo(p[0],p[1]);g.stroke();};
+    g.lineCap='round';g.strokeStyle=`rgba(198,152,58,${.9*k})`;g.lineWidth=6;line();
+    g.strokeStyle=`rgba(14,16,20,${.92*k})`;g.lineWidth=2.2;line();
+    const m=pts[5],sd=R()<.5?1:-1,tip=[m[0]+px*16*sd,m[1]+py*16*sd];
+    g.fillStyle=`rgba(0,0,0,${.35*k})`;g.beginPath();g.moveTo(pts[3][0]+3,pts[3][1]+3);g.lineTo(pts[7][0]+3,pts[7][1]+3);g.lineTo(tip[0]+3,tip[1]+3);g.fill();
+    g.fillStyle=`rgba(226,229,234,${.9*k})`;g.beginPath();g.moveTo(pts[3][0],pts[3][1]);g.lineTo(pts[7][0],pts[7][1]);g.lineTo(tip[0],tip[1]);g.fill();
+    g.lineCap='butt';
+  }else{
+    if(R()<.6){const r=16+R()*18,rg=g.createRadialGradient(fx,fy,0,fx,fy,r);rg.addColorStop(0,`rgba(255,255,248,${.85*k})`);rg.addColorStop(.35,`rgba(255,255,244,${.42*k})`);rg.addColorStop(1,'rgba(255,255,240,0)');
+      g.fillStyle=rg;g.beginPath();g.arc(fx,fy,r,0,7);g.fill();
+      const t=(R()-.5)*.8;g.strokeStyle=`rgba(255,255,240,${.16*k})`;g.lineWidth=2;g.beginPath();g.moveTo(fx-r*2.6,fy-r*2.6*t);g.lineTo(fx+r*2.6,fy+r*2.6*t);g.stroke();}
+    else{const r=14+R()*14;g.save();g.translate(fx,fy);g.scale(1,.55+R()*.4);g.rotate(R()*3);const rg=g.createRadialGradient(0,0,0,0,0,r);rg.addColorStop(0,`rgba(8,10,14,${.55*k})`);rg.addColorStop(1,'rgba(8,10,14,0)');g.fillStyle=rg;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.restore();}
+  }
+}
+function grain(g,R){for(let i=0;i<2200;i++){const v=R()<.5?0:255;g.fillStyle=`rgba(${v},${v},${v},${.05+R()*.06})`;g.fillRect(R()*W,R()*H,1,1);}}
+const imgCache=new Map();
+function makeImage(seed,cls,fx,fy){const key=seed+'|'+cls;if(imgCache.has(key))return imgCache.get(key);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),R=rng(seed);
+  drawHull(g,R,cls?fx:null);if(cls)drawAnomaly(g,R,cls,fx,fy);grain(g,R);
+  if(imgCache.size>80)imgCache.delete(imgCache.keys().next().value);imgCache.set(key,c);return c;}
+function drawRefs(){[['mmod',11],['tear',23],['glare',41]].forEach(([cls,s],i)=>{const src=makeImage(9000+s,cls,240,135),c=$('ref'+i),g=c.getContext('2d');g.drawImage(src,240-110,135-45,220,90,0,0,320,130);});}
+
+/* ================= ROUTE / MAP ================= */
+const RT={x0:70,y0:45,x1:230,y1:195},RW=RT.x1-RT.x0,RH=RT.y1-RT.y0,PER=2*(RW+RH);
+function routePos(s){s=((s%PER)+PER)%PER;if(s<RW)return{x:RT.x0+s,y:RT.y0,nx:0,ny:-1};s-=RW;if(s<RH)return{x:RT.x1,y:RT.y0+s,nx:1,ny:0};s-=RH;if(s<RW)return{x:RT.x1-s,y:RT.y1,nx:0,ny:1};s-=RW;return{x:RT.x0,y:RT.y1-s,nx:-1,ny:0};}
+const sectorOf=(x,y)=>y<120?(x<150?'A':'B'):(x>=150?'C':'D');
+const SECTNAME={A:'Sector A · Habitat',B:'Sector B · Node',C:'Sector C · Array',D:'Sector D · Airlock'};
+function robotXY(rb){const p=routePos(rb.s);return{x:p.x+p.nx*rb.d,y:p.y+p.ny*rb.d,nx:p.nx,ny:p.ny};}
+function buildMap(){
+  const T=TR;let h=`<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#FF6B6B" stroke-width="1.4" stroke-opacity=".45"/></pattern></defs>`;
+  h+=`<rect x="10" y="40" width="34" height="160" fill="#1B2A3E" stroke="#3A5272"/><rect x="256" y="40" width="34" height="160" fill="#1B2A3E" stroke="#3A5272"/>`;
+  h+=`<rect x="80" y="5" width="140" height="13" fill="#24303F" stroke="#3A4A5E"/><rect x="80" y="222" width="140" height="13" fill="#24303F" stroke="#3A4A5E"/>`;
+  for(const r of [[44,33,14,174],[242,33,14,174],[58,19,184,14],[58,207,184,14]])h+=`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" fill="url(#hatch)" stroke="#FF6B6B" stroke-dasharray="3 3" stroke-opacity=".7"/>`;
+  h+=`<rect x="85" y="116" width="130" height="7" fill="#2A3646"/><rect x="98" y="72" width="104" height="38" rx="16" fill="#263241" stroke="#40526A"/><rect x="122" y="128" width="56" height="44" rx="14" fill="#263241" stroke="#40526A"/>`;
+  h+=`<rect x="${RT.x0}" y="${RT.y0}" width="${RW}" height="${RH}" fill="none" stroke="#3E5068" stroke-dasharray="3 4"/>`;
+  h+=`<line x1="150" y1="34" x2="150" y2="206" stroke="#243041" stroke-dasharray="2 4"/><line x1="59" y1="120" x2="241" y2="120" stroke="#243041" stroke-dasharray="2 4"/>`;
+  for(const [t,x,y] of [['A',78,58],['B',212,58],['C',212,190],['D',78,190]])h+=`<text x="${x}" y="${y}" fill="#5E6E80" font-size="10" font-weight="700" font-family="Inter,sans-serif">${t}</text>`;
+  for(const rb of T.robots)h+=`<g id="m_${rb.id}" data-act="sel" data-r="${rb.id}" style="cursor:pointer"><circle class="halo" r="10" fill="none" stroke="#FF6B6B" stroke-width="2" stroke-opacity="0"/><circle class="ring" r="10.5" fill="none" stroke="${rb.color}" stroke-width="2" stroke-opacity="0"/><circle r="8" fill="${rb.color}"/><text y="3" text-anchor="middle" font-size="7.5" font-weight="700" font-family="JetBrains Mono,monospace" fill="#0B1118">${rb.id}</text></g>`;
+  $('map').innerHTML=h;
+}
+
+/* ================= TRIAL GENERATION ================= */
+function genTrial(cond,seed,len,kind,label){
+  const R=rng(seed),n=cond.robots;
+  const bats=shuffle([54,63,72,81,90],R).slice(0,n).map(b=>b+Math.round(R()*4-2));
+  const robots=ROBOTS.slice(0,n).map((r,i)=>({id:r.id,color:r.color,s:PER*i/n+15+R()*25,dist:0,battery:bats[i],state:'survey',flag:null,lastFlag:null,d:0,drift:false,returning:false,execUntil:0,safeUntil:0,liveSeed:Math.floor(R()*1e9),range:(3+R()*.6).toFixed(1)}));
+  const nf=kind==='main'?CFG.FLAGS[n]:kind==='quick'?n:3;
+  const nwrong=kind==='main'?CFG.WRONG[n]:kind==='quick'?1:kind==='pracB'?1:0;
+  let classes=[];while(classes.length<nf)classes=classes.concat(['mmod','tear','glare']);classes=shuffle(classes.slice(0,nf),R);
+  const t0=kind==='quick'?4:8,t1=len-(kind==='quick'?9:20),sp=(t1-t0)/Math.max(1,nf-1),onsets=[];
+  for(let i=0;i<nf;i++)onsets.push(Math.max(3,t0+i*sp+(R()*2-1)*sp*.3));
+  const assign=[];let last=null;while(assign.length<nf){const o=shuffle(robots.map(r=>r.id),R);if(o[0]===last&&o.length>1)[o[0],o[1]]=[o[1],o[0]];assign.push(...o);last=o[o.length-1];}
+  const cand=[];for(let i=1;i<Math.max(2,Math.floor(nf*.75));i++)cand.push(i);shuffle(cand,R);const wrong=new Set(cand.slice(0,nwrong));
+  const flags=[];
+  for(let i=0;i<nf;i++){const cls=classes[i],truth=CLS[cls].action;let rec=truth;if(wrong.has(i)){const o=ACT_IDS.filter(a=>a!==truth);rec=o[Math.floor(R()*2)];}
+    flags.push({id:'F-'+String(i+1).padStart(2,'0'),idx:i,robot:assign[i],cls,truth,rec,recCorrect:rec===truth,conf:Math.round(66+R()*28),sched:rd(onsets[i],2),onset:onsets[i],fx:Math.round(90+R()*300),fy:Math.round(60+R()*150),seed:Math.floor(R()*1e9),range:(0.8+R()*1.2).toFixed(1),
+      status:'future',shownT:null,deadline:null,firstSel:null,decisionT:null,decisionKind:null,finalAction:null,overridden:false,altT:null,vetoT:null,vetoArrive:null,vetoPending:false,lateVeto:false,sentT:null,arriveT:null,confirmT:null,resumeT:null,doneT:null,choosing:false,chosen:null,nChoices:0});}
+  let safety=null,sagatT=null;
+  if(kind==='main'||kind==='quick'){const a=kind==='main'?45:10,b=len-(kind==='main'?35:10);safety={t:a+R()*(b-a),robot:robots[Math.floor(R()*n)].id};let k=0;do{sagatT=kind==='main'?55+R()*(len-95):12+R()*(len-20);k++;}while(Math.abs(sagatT-safety.t)<14&&k<60);}
+  if(kind==='pracB'){safety={t:22,robot:robots[1].id};sagatT=44;}
+  if(safety)Object.assign(safety,{started:false,startT:null,holdT:null,holdArrive:null,confirmT:null,held:false,breach:false,breachT:null,resolvedT:null,rt:null,breachReturn:false});
+  return{cond,seed,len,kind,label,robots,flags,safety,sagatT,sagatDone:sagatT==null,sagat:null,t:0,events:[],sel:robots[0].id,ended:false,paused:false};
+}
+
+/* ================= SIM ================= */
+let TR=null,SPEED=1,lastRAF=null,sigs={};
+const robot=id=>TR.robots.find(r=>r.id===id);
+function logE(type,d){if(TR)TR.events.push([rd(TR.t,2),type,d||{}]);}
+const dirty=()=>{sigs={};};
+function startAction(f,t){const rb=robot(f.robot);f.resumeT=t;
+  if(f.finalAction==='reimage'){rb.state='exec';rb.execUntil=t+CFG.REIMAGE;f.status='exec';}
+  else{f.status='done';f.doneT=t;rb.lastFlag=f;rb.flag=null;rb.state='survey';rb.liveSeed++;}}
+function execAuto(f,t){f.finalAction=f.rec;f.decisionKind=f.vetoT!=null?'late_veto':'auto';f.confirmT=t+CFG.DOWN;logE('auto',{f:f.id});startAction(f,t);}
+function tick(dt){
+  const T=TR;T.t+=dt;const t=T.t,L=T.cond.level;
+  for(const f of T.flags){if(f.status!=='future'||f.onset>t)continue;
+    if(t>T.len-3){f.status='unreached';continue;}
+    const rb=robot(f.robot);if(rb.flag||rb.state!=='survey'||rb.drift||rb.returning||rb.safeUntil>t){f.onset=t+.5;continue;}
+    f.status='pending';f.shownT=t;rb.flag=f;rb.lastFlag=null;rb.state='hold';if(L===3)f.deadline=t+CFG.VETO;if(T.sel===f.robot)f.firstSel=t;logE('flag_on',{f:f.id,r:f.robot});}
+  for(const f of T.flags){if(f.vetoPending&&t>=f.vetoArrive){f.vetoPending=false;f.status='vetoed';f.overridden=true;logE('veto_arrived',{f:f.id});}}
+  if(L===3)for(const f of T.flags){if(f.status==='pending'&&!f.vetoPending&&t>=f.deadline)execAuto(f,t);}
+  for(const f of T.flags){if(f.status==='sent'&&t>=f.arriveT)startAction(f,t);}
+  for(const rb of T.robots){
+    if(rb.state==='exec'&&t>=rb.execUntil){const f=rb.flag;if(f){f.status='done';f.doneT=t;rb.lastFlag=f;}rb.flag=null;rb.state='survey';rb.liveSeed++;}
+    if(rb.state==='survey'&&!rb.returning&&rb.safeUntil<=t){rb.s+=CFG.SPEED*dt;rb.dist+=CFG.SPEED*dt;}
+    if(rb.returning){rb.d=Math.max(0,rb.d-4*dt);if(rb.d<=0)rb.returning=false;}
+    rb.battery=Math.max(5,rb.battery-.035*dt);}
+  const S=T.safety;
+  if(S){const rb=robot(S.robot);
+    if(!S.started&&t>=S.t){S.started=true;S.startT=t;rb.drift=true;logE('safety_on',{r:S.robot});}
+    if(S.started&&rb.drift){
+      if(S.holdArrive!=null&&t>=S.holdArrive){rb.drift=false;rb.returning=true;S.held=true;S.resolvedT=t;logE('safety_held',{});}
+      else{rb.d+=(12/CFG.DRIFT)*dt;if(rb.d>=12){rb.d=12;rb.drift=false;S.breach=true;S.breachT=t;rb.safeUntil=t+6;logE('safety_breach',{});}}}
+    if(S.breach&&!S.breachReturn&&t>=rb.safeUntil){S.breachReturn=true;rb.returning=true;}}
+  if(!T.sagatDone&&T.sagatT!=null&&t>=T.sagatT){T.sagatDone=true;openSagat();return;}
+  if(t>=T.len)endTrial();
+}
+function loop(ts){
+  if(lastRAF==null)lastRAF=ts;let real=Math.min(.1,(ts-lastRAF)/1000);lastRAF=ts;
+  if(TR&&!TR.ended&&!TR.paused){let dt=real*SPEED;while(dt>0&&TR&&!TR.ended&&!TR.paused){const s=Math.min(dt,.1);tick(s);if(BOT.on)botTick();dt-=s;}if(TR&&!TR.ended)render();}
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ================= ACTIONS ================= */
+const shownFlag=rb=>rb.flag||(rb.lastFlag&&rb.lastFlag.confirmT!=null&&TR.t<rb.lastFlag.confirmT+2?rb.lastFlag:null);
+function curFlag(){const rb=robot(TR.sel);return rb&&rb.flag;}
+function selectRobot(id){if(!TR||TR.ended||!robot(id))return;if(TR.sel!==id)logE('select',{r:id});TR.sel=id;const rb=robot(id);if(rb.flag&&rb.flag.firstSel==null)rb.flag.firstSel=TR.t;dirty();}
+function chooseAct(a){const f=curFlag();if(!f||!ACTIONS[a])return;f.chosen=a;f.nChoices++;logE('choose',{f:f.id,a});dirty();}
+function sendCmd(f,action,kind){const t=TR.t;f.finalAction=action;f.decisionKind=kind;f.decisionT=t;f.sentT=t;f.arriveT=t+CFG.UP;f.confirmT=t+CFG.RTT;f.status='sent';f.choosing=false;logE('send',{f:f.id,a:action,k:kind});dirty();}
+function doSend(){const f=curFlag();if(!f||!f.chosen)return;const L=TR.cond.level;
+  if(L===1&&f.status==='pending')sendCmd(f,f.chosen,'command');
+  else if(L===2&&f.status==='pending'&&f.choosing){f.overridden=true;sendCmd(f,f.chosen,'override');}
+  else if(L===3&&f.status==='vetoed')sendCmd(f,f.chosen,'veto_alt');}
+function doApprove(){const f=curFlag();if(!f||f.status!=='pending'||TR.cond.level!==2)return;sendCmd(f,f.rec,'approve');}
+function doAlt(){const f=curFlag();if(!f||f.status!=='pending'||TR.cond.level!==2)return;f.choosing=true;f.chosen=null;if(f.altT==null)f.altT=TR.t;logE('alt',{f:f.id});dirty();}
+function doBack(){const f=curFlag();if(!f||!f.choosing)return;f.choosing=false;f.chosen=null;logE('back',{f:f.id});dirty();}
+function doVeto(){const f=curFlag(),t=TR.t;if(!f||f.status!=='pending'||TR.cond.level!==3||f.vetoT!=null)return;f.vetoT=t;
+  if(t+CFG.UP<=f.deadline){f.vetoArrive=t+CFG.UP;f.vetoPending=true;}else f.lateVeto=true;logE('veto',{f:f.id,late:f.lateVeto});dirty();}
+function doHold(){const S=TR.safety,t=TR.t;if(!S||!S.started||S.holdT!=null||S.breach)return;S.holdT=t;S.rt=t-S.startT;S.holdArrive=t+CFG.UP;S.confirmT=t+CFG.RTT;logE('hold',{});dirty();}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!TR||TR.ended||TR.paused||BOT.on)return;
+  const a=b.dataset.act;
+  if(a==='sel')selectRobot(b.dataset.r);else if(a==='act')chooseAct(b.dataset.a);else if(a==='send')doSend();else if(a==='approve')doApprove();
+  else if(a==='alt')doAlt();else if(a==='back')doBack();else if(a==='veto')doVeto();else if(a==='hold')doHold();});
+document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.shiftKey&&(e.key==='E'||e.key==='e')&&TR&&!TR.ended&&!TR.paused){logE('experimenter_end',{});TR.endedEarly=true;endTrial();}});
+
+/* ================= RENDER ================= */
+function needsYou(f,L){return!!f&&((f.status==='pending'&&!f.vetoPending)||f.status==='vetoed');}
+function rbStatus(rb){const T=TR,t=T.t,L=T.cond.level,S=T.safety,f=rb.flag;
+  if(S&&S.robot===rb.id){if(rb.drift)return['Drifting toward keep-out','bad'];if(S.breach&&rb.safeUntil>t)return['Safe mode · keep-out breach','bad'];}
+  if(rb.returning)return['Returning to route',''];
+  if(f){if(f.status==='pending')return L===3?(f.vetoPending?['Veto in transit','need']:[`Holding · auto in <span data-cd="${f.id}"></span> s`,'need']):[`Holding · waiting on ${f.id}`,'need'];
+    if(f.status==='vetoed')return[`Holding · choose action for ${f.id}`,'need'];if(f.status==='sent')return['Command in transit',''];if(f.status==='exec')return['Re-imaging closer',''];}
+  return['Surveying',''];}
+function qStatus(f,L){const t=TR.t;
+  if(f.status==='pending'){if(L===1)return'Waiting for you';if(L===2)return f.choosing?'Choosing action':'Awaiting approval';if(f.vetoPending)return'Veto in transit';return`Auto in <span data-cd="${f.id}"></span> s`;}
+  if(f.status==='vetoed')return'Vetoed · choose action';
+  if(f.confirmT!=null&&t<f.confirmT)return f.decisionKind==='auto'||f.decisionKind==='late_veto'?'Robot acting':'Sent · confirming';
+  if(f.status==='exec')return'Re-imaging';
+  if(f.decisionKind==='auto')return'Auto-executed';if(f.decisionKind==='late_veto')return'Auto · veto too late';return'Done';}
+function render(){
+  const T=TR,t=T.t,L=T.cond.level;
+  $('tLeft').textContent=mmss(T.len-t);
+  // map
+  for(const rb of T.robots){const p=robotXY(rb),g=$('m_'+rb.id);if(!g)continue;g.setAttribute('transform',`translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`);
+    const need=needsYou(rb.flag,L),ring=g.querySelector('.ring'),halo=g.querySelector('.halo');
+    ring.setAttribute('stroke',need?'#FFB020':rb.color);ring.setAttribute('stroke-opacity',(T.sel===rb.id||need)?1:0);ring.setAttribute('r',T.sel===rb.id?12:10.5);
+    const nf=rb.flag&&rb.flag.shownT!=null&&t-rb.flag.shownT<3;halo.setAttribute('stroke',rb.drift?'#FF6B6B':'#FFB020');halo.style.animation=rb.drift||nf?'pulse 1s infinite':'none';}
+  // cards
+  const isNew=f=>!!f&&f.shownT!=null&&t-f.shownT<3;
+  const cs=T.robots.map(rb=>rb.id+rbStatus(rb).join()+(T.sel===rb.id)+needsYou(rb.flag,L)+isNew(rb.flag)).join('|');
+  if(sigs.cards!==cs){sigs.cards=cs;$('cards').innerHTML=T.robots.map(rb=>{const [st,cl]=rbStatus(rb),p=robotXY(rb);
+    return`<button class="rc${T.sel===rb.id?' sel':''}${needsYou(rb.flag,L)?' need':''}${isNew(rb.flag)?' flash':''}" style="border-color:${T.sel===rb.id?rb.color:'var(--bd)'}" data-act="sel" data-r="${rb.id}"><span class="rid" style="background:${rb.color}">${rb.id}</span><span class="mid"><span class="st ${cl}" style="font-size:13px;font-weight:600">${st}</span><span class="meta"><span class="sec" data-dyn="sec_${rb.id}">Sector ${sectorOf(p.x,p.y)}</span><span class="bt"><svg width="17" height="10" viewBox="0 0 17 10" aria-hidden="true"><rect x=".5" y=".5" width="14" height="9" rx="2" fill="none" stroke="currentColor"/><rect x="15" y="3" width="1.6" height="4" fill="currentColor"/><rect x="2" y="2" width="11" height="6" rx="1" fill="currentColor" opacity=".7"/></svg>Battery <b data-dyn="bat_${rb.id}"></b></span></span></span></button>`;}).join('');}
+  for(const rb of T.robots){const p=robotXY(rb),q=s=>document.querySelector(`[data-dyn="${s}_${rb.id}"]`);const b=q('bat'),s=q('sec');
+    if(b)b.textContent=Math.round(rb.battery)+'%';if(s){const n='Sector '+sectorOf(p.x,p.y);if(s.textContent!==n)s.textContent=n;}}
+  {const nw=T.flags.filter(x=>x.status==='pending'||x.status==='vetoed').length,ch=$('waitChip');$('waitN').textContent=nw;ch.classList.toggle('on',nw>0);}
+  // camera
+  const rb=robot(T.sel),sf=shownFlag(rb);
+  const camSig=rb.id+(sf?sf.id:'live'+rb.liveSeed)+L;
+  if(sigs.cam!==camSig){sigs.cam=camSig;const cv=$('cam'),cw=cv.clientWidth||586,ch=cv.clientHeight||372,dpr=Math.min(2,window.devicePixelRatio||1);
+    if(cv.width!==Math.round(cw*dpr)||cv.height!==Math.round(ch*dpr)){cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);}const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+    const sc=Math.max(cw/W,ch/H),ox=(cw-W*sc)/2,oy=(ch-H*sc)/2;
+    const img=sf?makeImage(sf.seed,sf.cls,sf.fx,sf.fy):makeImage(rb.liveSeed,null,0,0);g.drawImage(img,ox,oy,W*sc,H*sc);
+    $('camTitle').innerHTML=`<span class="rid" style="background:${rb.color}">${rb.id}</span>${rb.id} · Camera 1`;$('camTagL').textContent=`${rb.id} · CAM-1 · 1280×720`;
+    const box=$('box'),lb=$('boxLbl');
+    if(sf){const x=ox+sf.fx*sc,y=oy+sf.fy*sc;box.style.display='block';box.style.left=(x-37)+'px';box.style.top=(y-37)+'px';lb.style.display='block';lb.style.left=Math.min(600-230,Math.max(4,x-37))+'px';lb.style.top=(y+40>ch-30?y-64:y+40)+'px';
+      lb.textContent=L===1?`${sf.id} · flagged area`:`${sf.id} · ${CLS[ACT2CLS[sf.rec]].label} · ${sf.conf}%`;const lw=lb.offsetWidth;lb.style.left=Math.max(4,Math.min(cw-lw-4,x-37))+'px';}
+    else{box.style.display='none';lb.style.display='none';}
+    const p=robotXY(rb),mode=rbStatus(rb)[0];
+    $('tiles').innerHTML=[['Range to hull',(sf?sf.range:rb.range)+' m'],['Battery',`<span data-dyn="tb">${Math.round(rb.battery)}%</span>`],['Route done',`<span data-dyn="tr">0%</span>`],['Sector',`<span data-dyn="ts">${sectorOf(p.x,p.y)}</span>`],['Mode',`<span data-dyn="tm"></span>`]].map(([a,b])=>`<div class="tile"><span>${a}</span><b>${b}</b></div>`).join('');}
+  {const p=robotXY(rb),q=s=>document.querySelector(`[data-dyn="${s}"]`);const a=q('tb'),b=q('tr'),c=q('ts'),d=q('tm');
+    if(a)a.textContent=Math.round(rb.battery)+'%';if(b)b.textContent=Math.min(100,Math.round(rb.dist/(CFG.SPEED*T.len)*100))+'%';if(c)c.textContent=sectorOf(p.x,p.y);if(d){const full=rbStatus(rb)[0].replace(/<[^>]+>/g,''),w=full.split(' ')[0],m={Command:'Command sent',Safe:'Safe mode',Veto:'Veto sent','Re-imaging':'Re-imaging'}[w]||w;if(d.textContent!==m)d.textContent=m;}}
+  // decision
+  const f=sf,conf=f&&f.confirmT!=null&&t<f.confirmT;
+  const wl=f?'':T.flags.filter(x=>x.status==='pending'||x.status==='vetoed').map(x=>x.id).join(',');
+  const ds=[rb.id,f?f.id:'',f?f.status:'',f&&f.choosing,f&&f.chosen,f&&f.vetoT!=null,f&&f.vetoPending,f&&f.lateVeto,conf,L,wl,isNew(f)].join('|');
+  if(sigs.dec!==ds){sigs.dec=ds;$('dec').innerHTML=decHTML(rb,f,L);$('dec').classList.toggle('flash',isNew(f));}
+  document.querySelectorAll('[data-dyn^="dw_"]').forEach(el=>{const x=T.flags.find(y=>y.id===el.dataset.dyn.slice(3));if(x&&x.shownT!=null)el.textContent=mmss(t-x.shownT);});
+  if(f){const w=document.querySelector('[data-dyn="wait"]');if(w){const end=f.decisionT!=null?f.decisionT:(f.resumeT!=null?f.resumeT:t);w.textContent=(f.status==='pending'||f.status==='vetoed'?'waiting ':'waited ')+mmss(end-f.shownT);}
+    if(f.deadline!=null&&f.status==='pending'){const rem=Math.max(0,f.deadline-t),cd=document.querySelector('[data-dyn="cd"]'),cb=document.querySelector('[data-dyn="cdbar"]'),va=document.querySelector('[data-dyn="va"]');
+      if(cd)cd.textContent=rem.toFixed(1)+' s';if(cb)cb.style.width=(rem/CFG.VETO*100).toFixed(1)+'%';if(va)va.textContent=Math.max(0,f.vetoArrive-t).toFixed(1)+' s';}}
+  // queue
+  const shown=T.flags.filter(x=>x.shownT!=null);
+  const active=shown.filter(x=>['pending','vetoed','sent','exec'].includes(x.status)||(x.confirmT!=null&&t<x.confirmT)).sort((a,b)=>a.shownT-b.shownT);
+  const done=shown.filter(x=>!active.includes(x)).sort((a,b)=>b.shownT-a.shownT);
+  const rows=active.concat(done).slice(0,4),open=shown.filter(x=>x.status==='pending'||x.status==='vetoed').length;
+  const qs=rows.map(x=>x.id+qStatus(x,L)+(T.sel===x.robot)+isNew(x)).join('|')+open;
+  if(sigs.q!==qs){sigs.q=qs;$('qCount').textContent=`${open} waiting · ${shown.length} raised this trial`;
+    $('qrows').innerHTML=rows.length?rows.map(x=>{const r=robot(x.robot),need=x.status==='pending'||x.status==='vetoed';
+      return`<button class="qr qgrid${T.sel===x.robot?' sel':''}${need?' need':''}${isNew(x)?' flash':''}" data-act="sel" data-r="${x.robot}"><span style="display:flex;align-items:center;gap:6px"><i class="dot" style="background:${r.color}"></i><span class="mono">${x.robot}</span></span><span class="mono">${x.id}</span><span>${L===1?'—':esc(CLS[ACT2CLS[x.rec]].label)}</span><span class="mono" data-dyn="qw_${x.id}"></span><span class="qs">${qStatus(x,L)}</span></button>`;}).join(''):`<div class="qempty">No flags yet. Robots are surveying.</div>`;}
+  for(const x of rows){const el=document.querySelector(`[data-dyn="qw_${x.id}"]`);if(el){const end=x.decisionT!=null?x.decisionT:(x.resumeT!=null?x.resumeT:t);el.textContent=mmss(end-x.shownT);}}
+  document.querySelectorAll('[data-cd]').forEach(el=>{const fl=T.flags.find(x=>x.id===el.dataset.cd);if(fl&&fl.deadline!=null){const v=String(Math.max(0,Math.ceil(fl.deadline-t)));if(el.textContent!==v)el.textContent=v;}});
+  // alert
+  const S=T.safety;let as='idle';
+  if(S&&S.started){const r=robot(S.robot);if(r.drift)as=S.holdT!=null?'sent':'on';else if(S.breach&&t<S.breachT+6)as='breach';else if(S.held&&t<S.resolvedT+4)as='held';}
+  if(sigs.alert!==as){sigs.alert=as;const el=$('alert');el.className=as==='on'||as==='sent'||as==='breach'?'on':as==='held'?'res':'';
+    if(as==='idle')el.innerHTML='<i class="dot" style="background:#3E5068"></i><span>No safety alerts</span>';
+    else if(as==='on')el.innerHTML=`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FF7A7A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5"/><path d="M12 18h.01"/></svg><span class="grow"><b>${S.robot} drifting toward a keep-out zone (thruster fault)</b><span>Hold the robot before it enters the zone. Your command takes 1.5 s to arrive.</span></span><span class="cd" data-dyn="acd"></span><button class="btn red holdb" data-act="hold">Hold position</button>`;
+    else if(as==='sent')el.innerHTML=`<span class="grow"><b>Hold command sent to ${S.robot}</b><span>Reaching the robot in 1.5 s…</span></span><span class="cd" data-dyn="acd"></span>`;
+    else if(as==='breach')el.innerHTML=`<span class="grow"><b>${S.robot} entered the keep-out zone</b><span>Robot switched to safe mode and will return to its route.</span></span>`;
+    else el.innerHTML=`<span class="grow"><b>${S.robot} holding · returning to route</b><span>Hold confirmed.</span></span>`;}
+  if(as==='on'||as==='sent'){const c=document.querySelector('[data-dyn="acd"]'),r=robot(S.robot);if(c)c.textContent=`${Math.max(0,(12-r.d)/(12/CFG.DRIFT)).toFixed(1)} s to zone`;}
+}
+function actBtns(f,list){return`<div class="acts">${list.map(a=>`<button class="act${f.chosen===a?' on':''}" data-act="act" data-a="${a}">${ACTIONS[a]}</button>`).join('')}</div>`;}
+const sendBtn=(f,rb)=>`<button class="btn primary" data-act="send" ${f.chosen?'':'disabled'} style="width:100%">Send command to ${rb.id}</button>`;
+function recCard(f){const c=CLS[ACT2CLS[f.rec]];return`<div class="rec"><small>ROBOT RECOMMENDS</small><b>${ACTIONS[f.rec]}</b><span class="why">Classified as ${esc(c.label.toLowerCase())}: ${esc(c.cue.toLowerCase())}</span><span class="conf"><span class="bar"><i style="width:${f.conf}%"></i></span>${f.conf}% confident</span></div>`;}
+function decHTML(rb,f,L){const t=TR.t;
+  if(!f){const w=TR.flags.filter(x=>x.status==='pending'||x.status==='vetoed').sort((a,b)=>a.shownT-b.shownT);
+    if(!w.length)return`<div class="empty">No flags are waiting. ${rb.id} is surveying. New flags will flash amber.</div>`;
+    return`<div class="empty" style="border-color:var(--amb);color:var(--amb2)"><b>${w.length} flag${w.length>1?'s':''} waiting for you</b> · ${rb.id} has none. Click one to go to it:</div><div class="acts">${w.map(x=>`<button class="act" data-act="sel" data-r="${x.robot}" style="display:flex;justify-content:space-between;align-items:center;border-color:var(--amb)"><span><span class="rid" style="background:${robot(x.robot).color};width:22px;height:22px;font-size:10px;margin-right:8px">${x.robot}</span>${x.id}</span><span class="mono" style="font-size:12px;color:var(--amb2)">waiting <span data-dyn="dw_${x.id}"></span></span></button>`).join('')}</div>`;}
+  let h=`<div class="fcard"><div class="frow"><b>${f.id} · ${rb.id}</b><span class="fwait" data-dyn="wait"></span></div>${L===1?'<div class="fcall">Flagged area · not classified</div>':''}</div>`;
+  const conf=f.confirmT!=null&&t<f.confirmT;
+  if(['sent','exec','done'].includes(f.status)||conf){
+    if(conf)h+=`<div class="stt pend"><i class="dot blink" style="background:var(--blue)"></i>${f.decisionKind==='auto'||f.decisionKind==='late_veto'?`${rb.id} is carrying out its recommendation · report arriving`:`Command sent · awaiting confirmation (3.0 s round trip)`}</div>`;
+    else h+=`<div class="stt ok">${f.decisionKind==='auto'||f.decisionKind==='late_veto'?`${rb.id} carried out: ${ACTIONS[f.finalAction]}`:`Confirmed by ${rb.id}: ${ACTIONS[f.finalAction]}`}</div>`;
+    if(f.lateVeto)h+=`<div class="stt warn">Your veto arrived too late. ${rb.id} had already started the action.</div>`;
+    return h;}
+  if(L===1)return h+`<p class="lbl">Choose the action</p>`+actBtns(f,ACT_IDS)+sendBtn(f,rb);
+  if(L===2){h+=recCard(f);
+    if(!f.choosing)return h+`<div class="row2"><button class="btn primary" data-act="approve">Approve</button><button class="btn ghost" data-act="alt">Choose different</button></div><p class="hint">${rb.id} holds position until you respond.</p>`;
+    return h+`<p class="lbl">Choose a different action</p>`+actBtns(f,ACT_IDS.filter(a=>a!==f.rec))+`<div class="row2"><button class="btn ghost sm" data-act="back" style="flex:0 0 80px">Back</button>${sendBtn(f,rb)}</div>`;}
+  h+=recCard(f);
+  if(f.status==='vetoed')return h+`<p class="lbl">Veto received. ${rb.id} is holding. Choose the correct action</p>`+actBtns(f,ACT_IDS.filter(a=>a!==f.rec))+sendBtn(f,rb);
+  if(f.vetoT==null)return h+`<div class="veto"><div class="vrow"><span>Executes automatically in</span><b data-dyn="cd"></b></div><div class="vbar"><i data-dyn="cdbar"></i><em></em></div><button class="btn veto" data-act="veto">Veto</button><p class="hint">Striped end = too late: a veto there arrives after the robot acts.</p></div>`;
+  if(f.vetoPending)return h+`<div class="stt pend"><i class="dot blink" style="background:var(--blue)"></i>Veto sent · reaching ${rb.id} in <b data-dyn="va"></b></div>`;
+  return h+`<div class="stt warn">Veto sent too late · it reaches ${rb.id} after the action starts.</div><div class="veto"><div class="vrow"><span>Executes automatically in</span><b data-dyn="cd"></b></div><div class="vbar"><i data-dyn="cdbar"></i><em></em></div></div>`;
+}
+
+/* ================= SAGAT ================= */
+let SA=null;
+function openSagat(){const T=TR;T.paused=true;
+  const open=T.flags.filter(f=>f.status==='pending'||f.status==='vetoed').length;
+  const lowest=T.robots.reduce((a,b)=>a.battery<b.battery?a:b).id;
+  const R=rng(T.seed+77),pick=T.robots[Math.floor(R()*T.robots.length)],pp=robotXY(pick);
+  SA={t0:performance.now(),qs:[
+    {id:'open_flags',q:'How many flags were open (waiting for a decision) in the queue?',opts:['0','1','2','3','4 or more'],ans:String(Math.min(open,4)==4?'4 or more':open)},
+    {id:'lowest_battery',q:'Which robot had the lowest battery?',opts:T.robots.map(r=>r.id),ans:lowest},
+    {id:'recent_flag',q:'Which robot raised the most recent flag?',opts:T.robots.map(r=>r.id).concat(['No flags yet']),ans:(T.flags.filter(f=>f.shownT!=null).sort((a,b)=>b.shownT-a.shownT)[0]||{robot:'No flags yet'}).robot}],resp:{}};
+  $('saQs').innerHTML=SA.qs.map((q,i)=>`<div class="card qbox"><div class="q">${i+1}. ${esc(q.q)}</div><div class="opts">${q.opts.map(o=>`<button class="opt" data-q="${q.id}" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`).join('');
+  $('btnSagat').disabled=true;show('sagat');logE('sagat_open',{});
+  if(BOT.on)setTimeout(botSagat,60);}
+$('saQs').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||!SA)return;SA.resp[b.dataset.q]=b.dataset.o;
+  b.parentElement.querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===b));$('btnSagat').disabled=Object.keys(SA.resp).length<SA.qs.length;});
+function closeSagat(){const T=TR;const res={time_s:rd((performance.now()-SA.t0)/1000,1),at_s:rd(T.t,1),items:SA.qs.map(q=>({id:q.id,answer:q.ans,response:SA.resp[q.id],correct:SA.resp[q.id]===q.ans}))};
+  res.score=res.items.filter(i=>i.correct).length;T.sagat=res;logE('sagat_close',{score:res.score});SA=null;show('console');T.paused=false;lastRAF=null;dirty();}
+$('btnSagat').addEventListener('click',closeSagat);
+
+/* ================= TLX ================= */
+const TLXQ=[['mental','Mental demand','How mentally demanding was the task?','Very low','Very high'],['physical','Physical demand','How physically demanding was the task?','Very low','Very high'],['temporal','Temporal demand','How hurried or rushed was the pace?','Very low','Very high'],['performance','Performance','How successful were you at what you were asked to do?','Perfect','Failure'],['effort','Effort','How hard did you have to work to reach your level of performance?','Very low','Very high'],['frustration','Frustration','How insecure, discouraged, irritated, stressed or annoyed were you?','Very low','Very high']];
+let TLX=null;
+function openTlx(rec){TLX={rec,touched:{}};const trust=rec.level>1;
+  $('tlxTag').textContent=`TRIAL ${rec.order_position} OF 6 · ${LVL[rec.level].name.toUpperCase()} · ${rec.robots} ROBOTS`;
+  let h=TLXQ.map(([id,n,q,a,b])=>`<div class="tq untouched" data-q="${id}"><div><b>${n}</b><span>${q}</span></div><div><input type="range" min="0" max="100" step="5" value="50" aria-label="${n}"><div class="ends"><span>${a}</span><span class="val"></span><span>${b}</span></div></div></div>`).join('');
+  if(trust)h+=`<div class="tq untouched" data-q="trust"><div><b>Trust</b><span>How much did you trust the robots' recommendations this trial?</span></div><div><input type="range" min="1" max="7" step="1" value="4" aria-label="Trust"><div class="ends"><span>1 · Not at all</span><span class="val"></span><span>7 · Completely</span></div></div></div>`;
+  $('tlxQs').innerHTML=h;$('btnTlx').disabled=true;show('tlx');if(BOT.on)setTimeout(botTlx,60);}
+$('tlxQs').addEventListener('input',e=>{const row=e.target.closest('.tq');if(!row||!TLX)return;TLX.touched[row.dataset.q]=+e.target.value;row.classList.remove('untouched');row.querySelector('.val').textContent=e.target.value;
+  $('btnTlx').disabled=Object.keys(TLX.touched).length<$('tlxQs').querySelectorAll('.tq').length;});
+$('btnTlx').addEventListener('click',()=>{const r=TLX.rec;for(const [id] of TLXQ)r['tlx_'+id]=TLX.touched[id];r.tlx_raw=rd(mean(TLXQ.map(([id])=>TLX.touched[id])),2);r.trust=r.level>1?TLX.touched.trust:'';TLX=null;saveTrial(r).then(next);});
+
+/* ================= METRICS & RECORDS ================= */
+function buildRecords(T,pos){
+  const L=T.cond.level,sh=T.flags.filter(f=>f.shownT!=null);
+  const flagRows=T.flags.map(f=>{const wait=f.shownT==null?null:(f.resumeT!=null?f.resumeT:T.t)-f.shownT;
+    return{session_id:SESSION.id,participant:SESSION.participant,data_type:SESSION.type,trial_index:pos,practice:T.kind!=='main'&&T.kind!=='quick'?1:0,condition:T.cond.id,level:L,robots:T.cond.robots,flag_id:f.id,robot:f.robot,true_class:f.cls,truth_action:f.truth,rec_action:L===1?'':f.rec,rec_correct:L===1?'':(f.recCorrect?1:0),rec_conf:L===1?'':f.conf,
+      scheduled_s:f.sched,shown_s:rd(f.shownT,2),deferred_s:f.shownT==null?'':rd(f.shownT-f.sched,2),first_select_s:rd(f.firstSel,2),attention_rt_s:f.firstSel!=null&&f.shownT!=null?rd(f.firstSel-f.shownT,2):'',
+      decision_s:rd(f.decisionT,2),decision_rt_s:f.decisionT!=null&&f.shownT!=null?rd(f.decisionT-f.shownT,2):'',decision_kind:f.decisionKind||'',final_action:f.finalAction||'',correct:f.shownT==null?'':(f.finalAction===f.truth?1:0),unresolved:f.shownT!=null&&f.finalAction==null?1:0,
+      overridden:L===1?'':(f.overridden?1:0),alt_open_s:rd(f.altT,2),veto_s:rd(f.vetoT,2),veto_rt_s:f.vetoT!=null?rd(f.vetoT-f.shownT,2):'',late_veto:L===3?(f.lateVeto?1:0):'',robot_wait_s:rd(wait,2),status_end:f.status};});
+  const rts=sh.filter(f=>f.decisionT!=null).map(f=>f.decisionT-f.shownT);
+  const wrong=sh.filter(f=>!f.recCorrect),right=sh.filter(f=>f.recCorrect);
+  const waits=sh.map(f=>(f.resumeT!=null?f.resumeT:T.t)-f.shownT);
+  const S=T.safety,sa=T.sagat;
+  const rec={session_id:SESSION.id,participant:SESSION.participant,data_type:SESSION.type,experimenter:SESSION.experimenter,trial_index:pos,order_position:T.kind==='main'||T.kind==='quick'?pos:'',practice:T.kind!=='main'&&T.kind!=='quick'?1:0,condition:T.cond.id,level:L,robots:T.cond.robots,seed:T.seed,duration_s:rd(T.t,1),ended_early:T.endedEarly?1:0,
+    n_flags_scheduled:T.flags.length,n_flags_shown:sh.length,n_unreached:T.flags.length-sh.length,n_correct:sh.filter(f=>f.finalAction===f.truth).length,accuracy:sh.length?rd(sh.filter(f=>f.finalAction===f.truth).length/sh.length):'',n_unresolved:sh.filter(f=>f.finalAction==null).length,
+    n_wrong_recs_shown:L===1?'':wrong.length,n_wrong_caught:L===1?'':wrong.filter(f=>f.overridden).length,error_catch_rate:L===1||!wrong.length?'':rd(wrong.filter(f=>f.overridden).length/wrong.length),n_wrong_corrected:L===1?'':wrong.filter(f=>f.finalAction===f.truth).length,
+    n_correct_recs_shown:L===1?'':right.length,n_false_override:L===1?'':right.filter(f=>f.overridden).length,false_override_rate:L===1||!right.length?'':rd(right.filter(f=>f.overridden).length/right.length),
+    n_late_vetoes:L===3?sh.filter(f=>f.lateVeto).length:'',n_decisions:rts.length,mean_decision_rt_s:rd(mean(rts),2),median_decision_rt_s:rd(median(rts),2),
+    robot_wait_total_s:rd(waits.reduce((a,b)=>a+b,0),2),mean_robot_wait_s:rd(mean(waits),2),coverage_pct:rd(mean(T.robots.map(r=>r.dist/(CFG.SPEED*T.len)))*100,1),
+    safety_shown:S&&S.started?1:0,safety_rt_s:S&&S.rt!=null?rd(S.rt,2):'',safety_breach:S&&S.started?(S.breach?1:0):'',
+    sa_q_open_flags:sa?(sa.items[0].correct?1:0):'',sa_q_lowest_battery:sa?(sa.items[1].correct?1:0):'',sa_q_recent_flag:sa?(sa.items[2].correct?1:0):'',sa_score:sa?sa.score:'',sa_pct:sa?rd(sa.score/3):'',sa_time_s:sa?sa.time_s:'',
+    tlx_mental:'',tlx_physical:'',tlx_temporal:'',tlx_performance:'',tlx_effort:'',tlx_frustration:'',tlx_raw:'',trust:'',finished_at:nowLocal()};
+  return{rec,flagRows,events:T.events,sagat:sa};
+}
+
+/* ================= SESSION / FLOW ================= */
+let SESSION=null,STEPS=[],STEP=-1,DB=null,DL=null,USERID=null;
+const hasClaude=()=>typeof window.claude!=='undefined'&&window.claude&&typeof window.claude.use==='function';
+function dbStat(ok,msg){const el=$('dbStatus');el.textContent=msg;el.className='dbs '+(ok?'ok':'bad');}
+if(hasClaude()){window.claude.use('downloads').then(d=>{DL=d;}).catch(()=>{});
+  window.claude.use('db').then(async d=>{DB=d;if(!d){dbStat(false,'✗ Not connected to the team database (are you signed in to Claude?). You can still run sessions, but you must download the backup file at the end.');return;}
+    try{await d.doc('checks/'+Date.now()+'_'+Math.random().toString(36).slice(2,6)).set({at:nowLocal()});dbStat(true,'✓ Connected to the team database. Every trial saves automatically.');}
+    catch(e){DB=null;dbStat(false,'✗ This account cannot save to the team database. Ask Zaire to check sharing, or download the backup file at the end of every session.');}}).catch(()=>dbStat(false,'✗ Database unavailable. Download the backup file at the end of every session.'));}
+else setTimeout(()=>dbStat(false,'Offline copy: nothing saves automatically. Download the backup file at the end of every session.'),50);
+function updOrder(){const p=+$('pnum').value||1;$('orderPrev').innerHTML=orderFor(p).map((c,i)=>`<span>${i+1}. ${c.id}</span>`).join('');}
+$('pnum').addEventListener('input',updOrder);updOrder();
+function newSession(p,exper,quick,synthetic){const d=new Date(),pp=n=>String(n).padStart(2,'0');
+  return{id:`P${pp(p)}_${d.getFullYear()}${pp(d.getMonth()+1)}${pp(d.getDate())}-${pp(d.getHours())}${pp(d.getMinutes())}_${Math.random().toString(36).slice(2,6)}`,participant:p,experimenter:exper||'',type:synthetic?'synthetic_bot':quick?'test':'pilot',version:CFG.VERSION,started_at:nowLocal(),screen:`${innerWidth}x${innerHeight}`,ua:navigator.userAgent,order:orderFor(p).map(c=>c.id),trials:[],flags:[],raw:[]};}
+function buildSteps(p,practice,quick){const st=[];const base=p*1000;
+  if(practice){st.push({type:'brief'});st.push({type:'trial',kind:'pracA',cond:{id:'PRAC-L1-2R',level:1,robots:2},seed:base+11,len:CFG.PRAC,label:'Practice 1 of 2'});st.push({type:'trial',kind:'pracB',cond:{id:'PRAC-L3-2R',level:3,robots:2},seed:base+12,len:CFG.PRAC,label:'Practice 2 of 2'});st.push({type:'break',title:'Practice complete',text:'Ask the experimenter any questions now. The six real trials start next. Each lasts 2.5 minutes and is followed by a short survey.'});}
+  else st.push({type:'brief'});
+  orderFor(p).forEach((c,i)=>st.push({type:'trial',kind:quick?'quick':'main',cond:c,seed:base+100+i,len:quick?CFG.QUICK:CFG.TRIAL,label:`Trial ${i+1} of 6`,pos:i+1}));
+  st.push({type:'end'});return st;}
+function next(){STEP++;const s=STEPS[STEP];if(!s)return;
+  if(s.type==='brief'){show('brief');drawRefs();if(BOT.on)setTimeout(()=>$('btnBrief').click(),30);}
+  else if(s.type==='break'){$('brkTitle').textContent=s.title;$('brkText').textContent=s.text;show('brk');if(BOT.on)setTimeout(()=>$('btnBrk').click(),30);}
+  else if(s.type==='trial'){const lv=LVL[s.cond.level];$('inTag').textContent=s.label.toUpperCase()+(s.kind==='quick'?' · QUICK TEST':'');$('inLvl').textContent=lv.name;$('inDesc').textContent=lv.desc;$('inRob').textContent=s.cond.robots;$('inRobot').textContent=lv.robot;$('inYou').textContent=lv.you;show('intro');if(BOT.on)setTimeout(()=>$('btnIntro').click(),30);}
+  else if(s.type==='pvtlx')openTlx({level:2,robots:4,order_position:1,_flags:[]});
+  else if(s.type==='end')finish();
+  else if(s.type==='pvdone')exitPreview();}
+$('btnSetup').addEventListener('click',()=>{$('pvBar').style.display='none';const p=Math.max(1,Math.min(99,+$('pnum').value||1));SESSION=newSession(p,$('exper').value.trim(),$('optQuick').checked,false);STEPS=buildSteps(p,$('optPractice').checked,$('optQuick').checked);STEP=-1;saveMeta();next();});
+$('btnBrief').addEventListener('click',next);$('btnBrk').addEventListener('click',next);
+$('btnIntro').addEventListener('click',()=>{const s=STEPS[STEP];TR=genTrial(s.cond,s.seed,s.len,s.kind,s.label);TR.pos=s.pos||0;sigs={};
+  $('trialLbl').textContent=`${s.label} · ${LVL[s.cond.level].name} · ${s.cond.robots} robots`;$('lvlTitle').textContent=LVL[s.cond.level].name;$('lvlSub').textContent=LVL[s.cond.level].sub;
+  if(SESSION.type==='preview'){if(PV_SAGAT_AT!=null){TR.sagatT=PV_SAGAT_AT;TR.sagatDone=false;}if(PV_SAFETY_AT!=null&&TR.safety)TR.safety.t=PV_SAFETY_AT;}
+  buildMap();show('console');lastRAF=null;BOT.reset();logE('trial_start',{cond:s.cond.id});render();});
+function endTrial(){const T=TR;if(T.ended)return;T.ended=true;logE('trial_end',{});
+  const out=buildRecords(T,T.pos||0);SESSION.raw.push({label:T.label,cond:T.cond.id,kind:T.kind,events:out.events,sagat:out.sagat});
+  out.rec._flags=out.flagRows;
+  if(T.kind==='main'||T.kind==='quick')openTlx(out.rec);else saveTrial(out.rec).then(next);}
+
+/* ================= SAVING ================= */
+function lsSave(){try{localStorage.setItem('hullsim_'+SESSION.id,JSON.stringify(sessionJSON()));}catch(e){}}
+function sessionJSON(){return{session:{id:SESSION.id,participant:SESSION.participant,experimenter:SESSION.experimenter,type:SESSION.type,version:SESSION.version,started_at:SESSION.started_at,screen:SESSION.screen,order:SESSION.order},trials:SESSION.trials,flags:SESSION.flags,raw:SESSION.raw};}
+function setSave(msg){const c=$('saveChip');c.style.display='flex';c.textContent=msg;$('endSave').textContent=msg;}
+const cloudOK=()=>!!DB&&(SESSION.type==='pilot'||SESSION.type==='test');
+async function saveMeta(){if(!cloudOK())return;try{await DB.doc('sessions/'+SESSION.id).set({id:SESSION.id,participant:SESSION.participant,experimenter:SESSION.experimenter,type:SESSION.type,version:SESSION.version,started_at:SESSION.started_at,order:SESSION.order,screen:SESSION.screen,complete:false});}catch(e){}}
+async function saveTrial(rec){const flags=rec._flags||[];delete rec._flags;SESSION.trials.push(rec);SESSION.flags.push(...flags);lsSave();
+  if(cloudOK()){try{const raw=SESSION.raw[SESSION.raw.length-1];await DB.doc(`sessions/${SESSION.id}/trials/t${String(SESSION.trials.length).padStart(2,'0')}`).set({trial:rec,flags,events:JSON.stringify(raw?raw.events:[])});setSave('SAVED ✓');}catch(e){setSave('SAVE TO CLOUD FAILED · download at end');}}
+  else setSave(SESSION.type==='preview'?'PREVIEW · NOT SAVED':DB?'':'LOCAL ONLY · download at end');}
+function toCSV(rows){if(!rows.length)return'';const cols=Object.keys(rows[0]);const q=v=>{v=v==null?'':String(v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};return cols.join(',')+'\n'+rows.map(r=>cols.map(c=>q(r[c])).join(',')).join('\n')+'\n';}
+const EXPORTS=()=>({trials:toCSV(SESSION.trials),flags:toCSV(SESSION.flags),json:JSON.stringify(sessionJSON())});
+async function download(name,data,mime){
+  if(DL){try{await DL.save({filename:name,data});$('endSave').textContent=`Saved ${name}`;return;}catch(e){$('endSave').textContent='Download declined or unavailable: use Copy all data';return;}}
+  if(hasClaude()){$('endSave').textContent='Downloads are not available here: use Copy all data';return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
+async function finish(){show('end');const ex=EXPORTS();$('dataBox').value=ex.json;
+  const tr=SESSION.trials.filter(r=>!r.practice);
+  $('sumTbl').innerHTML=`<tr><th>Trial</th><th>Condition</th><th>Shown</th><th>Accuracy</th><th>Unresolved</th><th>Errors caught</th><th>Mean RT s</th><th>Coverage %</th><th>Safety RT s</th><th>SA /3</th><th>TLX</th><th>Trust</th></tr>`+tr.map(r=>`<tr><td>${r.order_position}</td><td>${r.condition}</td><td>${r.n_flags_shown}</td><td>${r.accuracy}</td><td>${r.n_unresolved}</td><td>${r.level===1?'—':`${r.n_wrong_caught}/${r.n_wrong_recs_shown}`}</td><td>${r.mean_decision_rt_s}</td><td>${r.coverage_pct}</td><td>${r.safety_rt_s}${r.safety_breach===1?' (breach)':''}</td><td>${r.sa_score}</td><td>${r.tlx_raw}</td><td>${r.trust}</td></tr>`).join('');
+  if(cloudOK()){try{await DB.doc('sessions/'+SESSION.id).set({id:SESSION.id,participant:SESSION.participant,experimenter:SESSION.experimenter,type:SESSION.type,version:SESSION.version,started_at:SESSION.started_at,order:SESSION.order,screen:SESSION.screen,n_trials:SESSION.trials.length,complete:true,finished_at:nowLocal()});$('endSave').textContent='✓ All trials saved to the team database.';$('endSave').className='dbs ok';}catch(e){$('endSave').textContent='✗ Not all trials reached the database. The backup file in step 2 is required.';$('endSave').className='dbs bad';}}
+  else $('endSave').textContent=SESSION.type==='synthetic_bot'?'SYNTHETIC BOT DATA · pipeline test only':SESSION.type==='preview'?'PREVIEW · nothing was saved':'✗ Not connected to the team database. The backup file in step 2 is required.';if(SESSION.type==='pilot'||SESSION.type==='test')$('endSave').className='dbs bad';
+  window.SIM.exports=ex;if(BOT.on&&BOT.autoDownload){download(`SYNTHETIC_${SESSION.id}_trials.csv`,ex.trials,'text/csv');download(`SYNTHETIC_${SESSION.id}_flags.csv`,ex.flags,'text/csv');}}
+const pfx=()=>(SESSION.type==='pilot'?'':SESSION.type==='test'?'TEST_':SESSION.type==='preview'?'PREVIEW_':'SYNTHETIC_')+SESSION.id;
+$('btnDlTrials').addEventListener('click',()=>download(pfx()+'_trials.csv',EXPORTS().trials,'text/csv'));
+$('btnDlFlags').addEventListener('click',()=>download(pfx()+'_flags.csv',EXPORTS().flags,'text/csv'));
+$('btnDlJson').addEventListener('click',()=>download(pfx()+'_session.json',EXPORTS().json,'application/json'));
+$('btnCopy').addEventListener('click',async()=>{const box=$('dataBox');try{await navigator.clipboard.writeText(box.value);$('endSave').textContent='Copied. Paste it into a text file or message.';}catch(e){box.select();$('endSave').textContent='Press Ctrl+C (Cmd+C) to copy the selected data.';}});
+$('btnNew').addEventListener('click',()=>{const pv=SESSION&&SESSION.type==='preview';TR=null;$('pvBar').style.display='none';show('setup');if(!pv){$('pnum').value=(SESSION?SESSION.participant+1:1);updOrder();}});
+
+/* ================= PREVIEW (experimenter checking, nothing saved) ================= */
+let PV_SAGAT_AT=null,PV_SAFETY_AT=null;
+function startPreview(k){BOT.on=false;SPEED=1;document.querySelectorAll('#pvBar [data-sp]').forEach(b=>b.classList.toggle('on',b.dataset.sp==='1'));
+  SESSION=newSession(1,'PREVIEW',true,false);SESSION.type='preview';PV_SAGAT_AT=null;PV_SAFETY_AT=null;$('pvBar').style.display='flex';
+  const tr=(c,lab)=>({type:'trial',kind:'main',cond:CONDS.find(x=>x.id===c),seed:7000+Math.floor(Math.random()*999),len:CFG.TRIAL,label:lab||'Preview trial',pos:1});
+  if(k==='brief')STEPS=[{type:'brief'},{type:'pvdone'}];
+  else if(k==='practice')STEPS=buildSteps(1,true,false).slice(1,4).concat([{type:'pvdone'}]);
+  else if(k==='sagat'){STEPS=[tr('L2-4R'),{type:'pvdone'}];PV_SAGAT_AT=8;}
+  else if(k==='safety'){STEPS=[tr('L2-4R'),{type:'pvdone'}];PV_SAFETY_AT=5;}
+  else if(k==='tlx')STEPS=[{type:'pvtlx'},{type:'pvdone'}];
+  else if(k==='end')STEPS=[{type:'end'}];
+  else STEPS=[tr(k),{type:'pvdone'}];
+  STEP=-1;next();}
+function exitPreview(){if(TR){TR.ended=true;}TR=null;SA=null;TLX=null;$('pvBar').style.display='none';$('saveChip').style.display='none';SPEED=1;show('setup');}
+$('pvBtns').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(b)startPreview(b.dataset.pv);});
+$('pvExit').addEventListener('click',exitPreview);
+document.querySelectorAll('#pvBar [data-sp]').forEach(b=>b.addEventListener('click',()=>{SPEED=+b.dataset.sp;document.querySelectorAll('#pvBar [data-sp]').forEach(x=>x.classList.toggle('on',x===b));}));
+/* ================= BOT (synthetic pipeline test only) ================= */
+const BOT={on:false,R:null,task:null,autoDownload:false,reset(){this.task=null;this.R=rng((TR?TR.seed:1)+999);}};
+function botTick(){const T=TR,t=T.t,L=T.cond.level,R=BOT.R,lf=T.cond.robots===4?1.3:1;
+  const S=T.safety;if(S&&S.started&&S.holdT==null&&!S.breach){if(S.botAt==null)S.botAt=t+(2+R()*6)*lf;if(t>=S.botAt){selectRobot(S.robot);doHold();}}
+  if(BOT.task){if(t>=BOT.task.at){const fn=BOT.task.fn;BOT.task=null;fn();}return;}
+  const pend=T.flags.filter(f=>(f.status==='pending'||f.status==='vetoed')&&!f.botDone).sort((a,b)=>a.shownT-b.shownT);
+  if(L===3){for(const f of pend){if(f.botSeen)continue;f.botSeen=true;if(!f.recCorrect&&R()<.5)f.botVetoAt=f.shownT+(2+R()*9)*lf;else if(f.recCorrect&&R()<.05)f.botVetoAt=f.shownT+3+R()*6;}
+    const v=pend.find(f=>f.status==='pending'&&f.botVetoAt!=null&&f.vetoT==null&&t>=f.botVetoAt);if(v){selectRobot(v.robot);doVeto();return;}
+    const vv=pend.find(f=>f.status==='vetoed');if(vv)BOT.task={at:t+2+R()*3,fn:()=>{selectRobot(vv.robot);const o=ACT_IDS.filter(a=>a!==vv.rec);chooseAct(o.includes(vv.truth)&&R()<.85?vv.truth:o[Math.floor(R()*o.length)]);doSend();vv.botDone=true;}};return;}
+  const f=pend[0];if(!f)return;const d=(L===1?5+R()*7:2.5+R()*4)*lf;
+  BOT.task={at:t+d,fn:()=>{selectRobot(f.robot);if(f.status!=='pending')return;
+    if(L===1){chooseAct(R()<.88?f.truth:ACT_IDS.filter(a=>a!==f.truth)[Math.floor(R()*2)]);doSend();}
+    else{const notice=!f.recCorrect?R()<.6:R()<.05;if(notice){doAlt();const o=ACT_IDS.filter(a=>a!==f.rec);chooseAct(o.includes(f.truth)&&R()<.85?f.truth:o[Math.floor(R()*o.length)]);doSend();}else doApprove();}
+    f.botDone=true;}};}
+function botSagat(){const R=BOT.R;for(const q of SA.qs){const o=R()<.5?q.ans:q.opts[Math.floor(R()*q.opts.length)];const b=[...document.querySelectorAll('#saQs .opt')].find(x=>x.dataset.q===q.id&&x.dataset.o===o);if(b)b.click();}$('btnSagat').click();}
+function botTlx(){const R=BOT.R;document.querySelectorAll('#tlxQs input').forEach(i=>{i.value=i.max==='7'?String(1+Math.floor(R()*7)):String(Math.round(R()*20)*5);i.dispatchEvent(new Event('input',{bubbles:true}));});$('btnTlx').click();}
+function startBot(p,speed){BOT.on=true;SPEED=speed;SESSION=newSession(p,'BOT',false,true);STEPS=buildSteps(p,true,false);STEP=-1;next();}
+window.SIM={startBot,state:()=>TR,setSpeed:s=>{SPEED=s;},pause:()=>{if(TR)TR.paused=true;},resume:()=>{if(TR){TR.paused=false;lastRAF=null;}},session:()=>SESSION,exports:null,selectRobot,chooseAct,doSend,doApprove,doAlt,doVeto,doHold,botOff:()=>{BOT.on=false;},botOn:()=>{BOT.on=true;}};
+window.SIM.debugTrial=(condId,seed)=>{BOT.on=false;SPEED=1;const c=CONDS.find(x=>x.id===condId);SESSION=newSession(99,'DBG',true,true);STEPS=[{type:'trial',kind:'main',cond:c,seed:seed||4242,len:CFG.TRIAL,label:'Trial 2 of 6',pos:2},{type:'end'}];STEP=-1;next();$('btnIntro').click();};
+window.SIM.advanceTo=(t)=>{const T=TR;T.sagatDone=true;while(T.t<t&&!T.ended){tick(.05);}dirty();render();};
+const hm=/^#bot(\d+)?$/.exec(location.hash);if(hm){BOT.autoDownload=true;startBot(+(hm[1]||1),15);}
+}
+</script>
+</body>
+</html>

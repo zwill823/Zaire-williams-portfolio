@@ -10,6 +10,8 @@ Aerospace engineering senior at MIT. Thermal, fluid, mechanical and electrical s
 |---|---|---|
 | Annealing furnace for an autonomous solar-materials lab | MIT Accelerated Materials Laboratory for Sustainability | 2025 – present |
 | Aeroderivative turbine repair and industrialization | GE Vernova, Greenville, SC | Summer 2026 |
+| Lunar hopper avionics — avionics lead | MIT 16.83 | Fall 2026 |
+| Multi-robot supervision under delay — testbed, analysis and paper | MIT 16.400 | Fall 2026 |
 | ASTEROIDS CubeSat — electronics and integration lead | MIT 16.831 | Spring 2026 |
 | Autonomous soft drone | MIT SPARKLab | Fall 2024 |
 | Neural-network aerodynamic shape optimization | SISSA, Trieste, Italy | Summer 2024 |
@@ -23,7 +25,8 @@ The charts and diagrams are inline SVG, drawn by hand or generated from logged d
 ```
 index.html      the entire site: markup, styles and scripts
 images/         photographs and figures
-files/          downloadable documents (e.g. the ASTEROIDS flight proposal)
+files/          downloadable documents, plus two stand-alone interactive pages
+                embedded on the project pages (tg-av-004-board.html, hull_inspection_sim.html)
 ```
 
 ## Viewing it locally
