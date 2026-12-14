@@ -2,7 +2,7 @@
 
 Aerospace engineering senior at MIT. Thermal, fluid, mechanical and electrical systems for energy and space.
 
-**Live site:** https://zwill823.github.io/zaire-williams-portfolio/
+**Live site:** https://zwill823.github.io/Zaire-williams-portfolio/
 
 ## Projects
 
